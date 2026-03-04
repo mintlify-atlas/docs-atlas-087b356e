@@ -1,0 +1,408 @@
+---
+title: Contributing
+description: How to contribute to Phichain, including code style, development workflow, and submitting pull requests
+---
+
+Thank you for your interest in contributing to Phichain! This guide will help you get started.
+
+## Getting Started
+
+<Steps>
+  <Step title="Fork and Clone">
+    Fork the repository on GitHub and clone your fork:
+
+    ```bash
+    git clone https://github.com/YOUR_USERNAME/phichain.git
+    cd phichain
+    ```
+  </Step>
+
+  <Step title="Set Up Development Environment">
+    Follow the [Building from Source](/development/building) guide to set up your development environment.
+
+    Verify everything works:
+
+    ```bash
+    cargo test
+    cargo run -p phichain
+    ```
+  </Step>
+
+  <Step title="Create a Branch">
+    Create a new branch for your contribution:
+
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+
+    Use descriptive branch names:
+    - `feature/` - New features
+    - `fix/` - Bug fixes
+    - `docs/` - Documentation changes
+    - `refactor/` - Code refactoring
+  </Step>
+</Steps>
+
+## Code Style
+
+### Rust Formatting
+
+Phichain follows standard Rust formatting conventions using `rustfmt`.
+
+**Before committing, always run**:
+
+```bash
+cargo fmt --all
+```
+
+<Warning>
+  The CI pipeline will fail if code is not properly formatted. Run `cargo fmt` before pushing.
+</Warning>
+
+### Linting
+
+The project uses Clippy with strict settings. All warnings must be addressed:
+
+```bash
+cargo clippy --all-features --all-targets -- -D warnings
+```
+
+**Common Clippy exceptions**:
+
+The following lints are allowed project-wide (see `phichain-editor/Cargo.toml`):
+
+```toml
+[lints.clippy]
+type_complexity = "allow"      # Bevy systems often have complex types
+too_many_arguments = "allow"   # Bevy systems can have many parameters
+```
+
+### Code Organization
+
+<AccordionGroup>
+  <Accordion title="Module Structure">
+    - Keep modules focused and single-purpose
+    - Use `mod.rs` or `module_name.rs` consistently
+    - Public API should be at the top of `lib.rs`
+    - Re-export important types at crate root
+  </Accordion>
+
+  <Accordion title="Naming Conventions">
+    - `snake_case` for functions, variables, modules
+    - `PascalCase` for types, traits, enums
+    - `SCREAMING_SNAKE_CASE` for constants
+    - Descriptive names over abbreviations
+  </Accordion>
+
+  <Accordion title="Documentation">
+    - Document public APIs with `///` doc comments
+    - Include examples for complex functions
+    - Explain the "why" not just the "what"
+    
+    ```rust
+    /// Compiles a Phichain chart into a primitive chart.
+    ///
+    /// This process:
+    /// 1. Merges child lines into parent lines
+    /// 2. Evaluates curve note tracks into discrete points
+    /// 3. Converts to the primitive format for gameplay
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the chart contains invalid data.
+    pub fn compile(chart: PhichainChart) -> anyhow::Result<PrimitiveChart> {
+        // ...
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Bevy-Specific Guidelines
+
+<Note>
+  Phichain uses Bevy's Entity Component System (ECS). Familiarize yourself with [Bevy's ECS](https://bevyengine.org/learn/book/getting-started/ecs/) if you're new to it.
+</Note>
+
+**System organization**:
+
+```rust
+// Good: Clear, focused system
+fn update_note_positions(
+    time: Res<Time>,
+    mut query: Query<(&mut Transform, &Note)>,
+) {
+    // ...
+}
+
+// Better: With system labels/sets for ordering
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+enum GameSet {
+    Input,
+    Logic,
+    Render,
+}
+```
+
+**Component design**:
+
+```rust
+// Good: Simple, focused components
+#[derive(Component)]
+struct Note {
+    note_type: NoteType,
+    time: f32,
+}
+
+// Use composition over large components
+#[derive(Component)]
+struct Highlighted;
+
+#[derive(Component)]
+struct HitEffect {
+    start_time: f32,
+}
+```
+
+## Development Workflow
+
+### Making Changes
+
+<Steps>
+  <Step title="Write Code">
+    Make your changes following the code style guidelines.
+
+    - Keep commits focused and atomic
+    - Write clear commit messages
+    - Test your changes locally
+  </Step>
+
+  <Step title="Add Tests">
+    If you're adding new functionality, include tests:
+
+    ```rust
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn test_your_feature() {
+            // Test implementation
+        }
+    }
+    ```
+
+    Run tests:
+    ```bash
+    cargo test
+    ```
+  </Step>
+
+  <Step title="Check Code Quality">
+    Before committing, run the quality checks:
+
+    ```bash
+    # Format code
+    cargo fmt --all
+
+    # Check for warnings
+    cargo clippy --all-features --all-targets -- -D warnings
+
+    # Run tests
+    cargo test
+    ```
+  </Step>
+
+  <Step title="Commit Changes">
+    Write clear, descriptive commit messages:
+
+    ```bash
+    git add .
+    git commit -m "feat: add support for curved hold notes"
+    ```
+
+    **Commit message format**:
+    - `feat:` - New feature
+    - `fix:` - Bug fix
+    - `docs:` - Documentation
+    - `refactor:` - Code refactoring
+    - `test:` - Adding tests
+    - `chore:` - Maintenance tasks
+  </Step>
+</Steps>
+
+### Testing Your Changes
+
+<AccordionGroup>
+  <Accordion title="Unit Tests">
+    Test individual functions and modules:
+
+    ```bash
+    cargo test
+    ```
+
+    Test specific crate:
+    ```bash
+    cargo test -p phichain-chart
+    ```
+  </Accordion>
+
+  <Accordion title="Integration Testing">
+    Test the full application:
+
+    ```bash
+    # Test editor
+    cargo run -p phichain
+
+    # Test converter
+    cargo run -p phichain-converter -- --help
+
+    # Test renderer
+    cargo run -p phichain-renderer -- --help
+    ```
+  </Accordion>
+
+  <Accordion title="Manual Testing">
+    For UI/UX changes:
+    1. Run the editor and test the feature
+    2. Try different scenarios and edge cases
+    3. Test on different platforms if possible
+    4. Check performance with large charts
+  </Accordion>
+</AccordionGroup>
+
+## Submitting a Pull Request
+
+<Steps>
+  <Step title="Push Your Branch">
+    Push your changes to your fork:
+
+    ```bash
+    git push origin feature/your-feature-name
+    ```
+  </Step>
+
+  <Step title="Create Pull Request">
+    1. Go to the [Phichain repository](https://github.com/Ivan-1F/phichain)
+    2. Click "Pull requests" → "New pull request"
+    3. Click "compare across forks"
+    4. Select your fork and branch
+    5. Click "Create pull request"
+  </Step>
+
+  <Step title="Fill PR Template">
+    Provide a clear description of your changes:
+
+    ```markdown
+    ## Description
+    Brief description of what this PR does
+
+    ## Changes
+    - Added X feature
+    - Fixed Y bug
+    - Refactored Z
+
+    ## Testing
+    - [ ] Tested locally
+    - [ ] Added unit tests
+    - [ ] Checked on multiple platforms
+
+    ## Screenshots
+    (if applicable)
+    ```
+  </Step>
+
+  <Step title="Wait for Review">
+    - The maintainers will review your PR
+    - CI checks must pass (formatting, clippy, tests)
+    - Address any feedback or requested changes
+    - Be patient and respectful
+  </Step>
+</Steps>
+
+<Warning>
+  Make sure your PR:
+  - Passes all CI checks
+  - Has a clear description
+  - Includes tests for new features
+  - Follows the code style guidelines
+</Warning>
+
+## Community
+
+Join the Phichain community:
+
+- **QQ Group**: [768476938](https://phicha.in/qq)
+- **Discord**: [discord.gg/ESUwcdMBPv](https://phicha.in/discord)
+- **GitHub Issues**: [Report bugs or request features](https://github.com/Ivan-1F/phichain/issues)
+
+<Note>
+  Don't hesitate to ask questions! The community is friendly and happy to help newcomers.
+</Note>
+
+## Areas for Contribution
+
+### Good First Issues
+
+Look for issues labeled `good first issue` on GitHub. These are beginner-friendly tasks.
+
+### Feature Development
+
+<CardGroup cols={2}>
+  <Card title="Editor Features" icon="pen-to-square">
+    - New editing tools
+    - UI improvements
+    - Keyboard shortcuts
+    - Plugin system
+  </Card>
+  <Card title="Chart Features" icon="music">
+    - New note types
+    - Advanced effects
+    - Animation systems
+    - Format improvements
+  </Card>
+  <Card title="Documentation" icon="book">
+    - User guides
+    - API documentation
+    - Tutorials
+    - Translations
+  </Card>
+  <Card title="Testing" icon="vial">
+    - Unit tests
+    - Integration tests
+    - Bug reports
+    - QA testing
+  </Card>
+</CardGroup>
+
+### Internationalization (i18n)
+
+Phichain supports multiple languages. To add a new language:
+
+1. Add locale to `phichain-editor/Cargo.toml`:
+   ```toml
+   [package.metadata.i18n]
+   available-locales = ["en_us", "zh_cn", "your_locale"]
+   ```
+
+2. Create translation file in `phichain-editor/lang/your_locale/`
+
+3. Translate strings using the existing files as reference
+
+## License
+
+By contributing to Phichain, you agree that your contributions will be licensed under the [GNU Lesser General Public License v3.0](https://github.com/Ivan-1F/phichain/blob/master/LICENSE).
+
+<Note>
+  All contributions must be compatible with LGPL-3.0.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Building" icon="hammer" href="/development/building">
+    Set up your development environment
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/development/architecture">
+    Understand the codebase structure
+  </Card>
+</CardGroup>

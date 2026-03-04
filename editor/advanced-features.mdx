@@ -1,0 +1,381 @@
+---
+title: 'Advanced Features'
+description: 'Master advanced charting techniques in Phichain including curve notes, events, and multi-line editing'
+---
+
+## Line Events
+
+Line events control how judgment lines move and transform over time. Events are the key to creating dynamic, visually interesting charts.
+
+### Event Types
+
+Phichain supports several event types:
+
+<CardGroup cols={2}>
+  <Card title="Move Events" icon="arrows-up-down-left-right">
+    Control the X and Y position of the line
+  </Card>
+  
+  <Card title="Rotate Events" icon="rotate">
+    Control the rotation angle of the line
+  </Card>
+  
+  <Card title="Alpha Events" icon="eye">
+    Control the opacity/visibility of the line
+  </Card>
+  
+  <Card title="Speed Events" icon="gauge">
+    Control the scroll speed of notes on the line
+  </Card>
+</CardGroup>
+
+### Creating Events
+
+Events are created on the event timeline (separate from note timeline):
+
+1. Select the line you want to add events to
+2. Navigate to the event timeline for that line
+3. Use the timeline interface to create event points
+4. Set start beat, end beat, and values
+
+### Event Properties
+
+Each event has:
+- **Start Beat** - When the event begins
+- **End Beat** - When the event completes
+- **Start Value** - Initial value
+- **End Value** - Target value
+- **Easing** - Interpolation curve (linear, ease-in, ease-out, etc.)
+
+### Easing Functions
+
+Easing controls how values transition between start and end:
+- **Linear** - Constant speed
+- **Ease In/Out** - Smooth acceleration/deceleration
+- **Custom curves** - For precise control
+
+<Tip>
+  Experiment with different easing functions to create more natural-looking movement.
+</Tip>
+
+## Curve Notes
+
+Curve notes are advanced hold notes with custom curved paths.
+
+### What are Curve Notes?
+
+Curve notes extend traditional hold notes by allowing:
+- **Custom paths** - Notes can curve left, right, or in complex patterns
+- **Multiple segments** - Build complex shapes from simple curves
+- **Visual appeal** - Create flowing, artistic note patterns
+
+### Creating Curve Notes
+
+Curve note creation workflow:
+
+1. Start with a regular hold note
+2. Convert it to a curve note using the Inspector
+3. Add control points to define the curve path
+4. Adjust control points to shape the curve
+
+### Curve Note Tracks
+
+Curve notes are managed through a **Curve Note Track** system:
+- Each curve note has its own track entity
+- Tracks contain control points for the curve path
+- Tracks can be edited in the Inspector panel
+
+<Note>
+  Curve notes are a Phichain-specific feature and may not export perfectly to all formats.
+</Note>
+
+## Multi-line Editing
+
+### Working with Multiple Lines
+
+Complex charts often require multiple judgment lines working together.
+
+**Timeline Organization:**
+- Each line can have its own note timeline
+- Each line can have separate event timelines
+- Timelines can be arranged horizontally for side-by-side editing
+- Drag timeline separators to adjust width allocation
+
+### Timeline Layout
+
+Customize which timelines are visible:
+
+1. Open **Timeline Setting** panel
+2. Configure **Timeline Layout**
+3. Add/remove note and event timelines
+4. Reorder timelines by dragging timeline badges
+
+<Accordion title="Timeline Layout Example">
+  For a 3-line chart, you might configure:
+  - Left third: Line 1 notes
+  - Middle third: Line 2 notes  
+  - Right third: Line 3 notes
+  
+  This allows you to see all lines simultaneously and understand their relationships.
+</Accordion>
+
+### Copying Between Lines
+
+Copy notes from one line to another:
+
+1. Select notes on the source line
+2. Copy with `Ctrl+C`
+3. Select the target line
+4. Position cursor and paste with `Ctrl+V`
+
+The notes will be created on the new line while preserving timing and positions.
+
+## Automation and Batch Operations
+
+### Batch Editing
+
+Edit multiple items at once:
+
+1. Select multiple notes or events
+2. Move them together with arrow keys
+3. Delete them all with `Backspace`
+4. Copy/paste entire sections
+
+### Command Sequences
+
+Phichain groups related operations into command sequences:
+- Multi-note moves are one undo action
+- Batch deletes are one undo action
+- Copy/paste operations are atomic
+
+This makes undo/redo more intuitive and predictable.
+
+## Spectrogram View
+
+Phichain can generate a spectrogram of your audio file for visual reference.
+
+### Using the Spectrogram
+
+- **Visual timing guide** - See where beats and transients occur
+- **Frequency analysis** - Identify bass, mid, and high frequency elements
+- **Timing verification** - Confirm your notes align with audio features
+
+The spectrogram appears as an overlay on the timeline (when enabled).
+
+## Advanced Selection
+
+### Drag Selection
+
+Create rectangular selections on the timeline:
+
+1. Click and drag on empty timeline space
+2. A selection box appears
+3. Release to select all notes/events in the box
+
+**Selection box coordinates:**
+- Horizontal = lane/position range
+- Vertical = time/beat range
+
+### Additive Selection
+
+Build complex selections incrementally:
+- Hold `Ctrl` while clicking to add individual items
+- Hold `Ctrl` while dragging to add box selections
+- Already selected items remain selected
+
+### Selection with Events
+
+Events and notes can be selected together:
+- Use drag selection across both note and event timelines
+- Copy/paste will include both notes and events
+- Delete works on mixed selections
+
+## Inspector Advanced Usage
+
+### Bulk Property Editing
+
+When multiple items are selected:
+- Inspector shows common properties
+- Editing a value updates **all selected items**
+- Great for adjusting size, position, or other properties in bulk
+
+<Warning>
+  Bulk editing applies the exact value to all items. Use arrow keys for relative movement instead.
+</Warning>
+
+### Precision Editing
+
+For precise control:
+- Enter exact decimal beat positions (e.g., `4.375`)
+- Use decimal X positions for fine lane control
+- Adjust hold beat duration to exact values
+
+## Playback and Testing
+
+### Playback Controls
+
+<CardGroup cols={2}>
+  <Card title="Play/Pause" icon="play">
+    Press `Space` to toggle playback
+  </Card>
+  
+  <Card title="Seek Forward" icon="forward">
+    Press `]` to jump forward (hold to scrub)
+  </Card>
+  
+  <Card title="Seek Backward" icon="backward">
+    Press `[` to jump backward (hold to scrub)
+  </Card>
+  
+  <Card title="Speed Control" icon="gauge">
+    Adjust playback rate in Settings panel
+  </Card>
+</CardGroup>
+
+### Preview Tips
+
+<AccordionGroup>
+  <Accordion title="Test at Different Speeds">
+    Use playback rate settings (0.5x, 0.75x, 1.0x) to test difficulty and flow at various speeds.
+  </Accordion>
+  
+  <Accordion title="Watch the Game View">
+    Keep the Game panel open while editing to see immediate visual feedback.
+  </Accordion>
+  
+  <Accordion title="Use Hit Sounds">
+    Enable hit sounds in Settings to hear timing feedback during playback.
+  </Accordion>
+</AccordionGroup>
+
+## Line Management
+
+### Creating Lines
+
+Add judgment lines strategically:
+- `Ctrl+Shift+N` to create a new line
+- Name lines descriptively
+- Consider line purpose (main, decorative, auxiliary)
+
+### Deleting Lines
+
+Remove lines you no longer need:
+- Select the line in Line List
+- Press `Ctrl+Shift+Backspace`
+- All notes and events on the line are also deleted
+
+<Warning>
+  Deleting a line is a destructive operation. Make sure to save beforehand or verify you have the correct line selected.
+</Warning>
+
+### Line Reordering
+
+The order of lines affects:
+- Rendering order in the game view
+- Timeline display order
+- Export format structure
+
+Reorder lines by dragging them in the Line List panel.
+
+## Project Management
+
+### Autosave System
+
+Phichain includes an intelligent autosave system:
+
+**Features:**
+- Automatic backups to `.backup/` directory
+- Configurable interval and idle delay
+- Maintains multiple backup versions
+- Timestamped backup files
+
+**Configuration** (in Settings panel):
+- **Enabled** - Turn autosave on/off
+- **Interval** - Seconds between autosave checks
+- **Idle delay** - Seconds of inactivity before saving
+- **Max backups** - Number of backups to keep
+
+<Tip>
+  Set a shorter interval (30-60s) for complex projects you're actively developing.
+</Tip>
+
+### Manual Saving
+
+Always available:
+- `Ctrl+S` to save immediately
+- Save updates both `chart.json` and `meta.json`
+- Status bar `*` indicator clears after save
+
+### Backup Recovery
+
+If you need to recover from a backup:
+
+1. Navigate to your project directory
+2. Open the `.backup/` folder
+3. Backups are named with timestamps
+4. Copy a backup to restore it:
+   ```
+   cp .backup/chart_20260304_143022.json chart.json
+   ```
+
+## Export Options
+
+### Official Format Export
+
+Export your chart for use in Phigros:
+
+1. Menu Bar → Export → As Official
+2. Choose export location
+3. Phichain converts to official format
+4. Creates a `.zip` package
+
+<Note>
+  Some Phichain-specific features (like curve notes) may not export perfectly to official format.
+</Note>
+
+### Project Export
+
+Phichain project format is the native format:
+- Full fidelity preservation
+- All editor features supported
+- Directory-based structure
+- Human-readable JSON
+
+## Hotkey Customization
+
+Phichain supports custom hotkey bindings:
+
+1. Hotkeys are stored in `hotkey.yml` in the config directory
+2. Edit the YAML file to customize bindings
+3. Restart the editor to apply changes
+
+**Hotkey format:**
+```yaml
+phichain.place_tap:
+  key: KeyQ
+  modifiers: []
+```
+
+<Warning>
+  Invalid hotkey configurations may prevent the editor from starting. Keep a backup of your `hotkey.yml`.
+</Warning>
+
+## Performance Tips
+
+### Large Projects
+
+For charts with many notes:
+- Close unused panels to improve performance
+- Reduce timeline zoom when not editing
+- Disable spectrogram overlay if not needed
+- Lower FPS limit in Graphics settings if necessary
+
+### Smooth Editing
+
+- Use keyboard shortcuts instead of clicking menus
+- Keep autosave interval reasonable (not too frequent)
+- Work on one section at a time using timeline zoom
+
+<Card title="Next Steps" icon="keyboard" href="/editor/keyboard-shortcuts">
+  View the complete keyboard shortcuts reference
+</Card>

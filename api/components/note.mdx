@@ -1,0 +1,342 @@
+---
+title: Note
+description: Note types and properties in Phichain charts
+---
+
+## Overview
+
+Notes are the gameplay elements that players interact with. Phichain supports four note types: Tap, Hold, Flick, and Drag.
+
+## Types
+
+### Note
+
+The main note type containing all note properties.
+
+<ResponseField name="kind" type="NoteKind" required>
+  The type of note (Tap, Hold, Flick, or Drag)
+</ResponseField>
+
+<ResponseField name="above" type="bool" required>
+  Whether the note appears above (true) or below (false) the judgment line
+</ResponseField>
+
+<ResponseField name="beat" type="Beat" required>
+  The beat position when the note should be hit
+</ResponseField>
+
+<ResponseField name="x" type="f32" required>
+  Horizontal position relative to the line center (-1.0 to 1.0 typically)
+</ResponseField>
+
+<ResponseField name="speed" type="f32" required>
+  Speed multiplier for this note (1.0 = normal speed)
+</ResponseField>
+
+### NoteKind
+
+The type of note, each with different gameplay mechanics.
+
+<Expandable title="Tap">
+  Basic tap note - player taps when it reaches the judgment line.
+  
+  ```rust
+  NoteKind::Tap
+  ```
+</Expandable>
+
+<Expandable title="Drag">
+  Drag note - player holds and drags along the judgment line.
+  
+  ```rust
+  NoteKind::Drag
+  ```
+</Expandable>
+
+<Expandable title="Hold">
+  Hold note - player holds for a duration.
+  
+  ```rust
+  NoteKind::Hold { hold_beat: Beat }
+  ```
+  
+  <ResponseField name="hold_beat" type="Beat" required>
+    The duration to hold the note (in beats)
+  </ResponseField>
+</Expandable>
+
+<Expandable title="Flick">
+  Flick note - player flicks when it reaches the judgment line.
+  
+  ```rust
+  NoteKind::Flick
+  ```
+</Expandable>
+
+## Creating Notes
+
+<CodeGroup>
+```rust Tap Note
+use phichain_chart::note::{Note, NoteKind};
+use phichain_chart::beat::Beat;
+
+let tap = Note::new(
+    NoteKind::Tap,
+    true,              // above the line
+    Beat::from(2.0),   // at beat 2
+    0.5,               // x position
+    1.0,               // normal speed
+);
+```
+
+```rust Hold Note
+use phichain_chart::note::{Note, NoteKind};
+use phichain_chart::beat::{Beat, beat};
+
+let hold = Note::new(
+    NoteKind::Hold {
+        hold_beat: Beat::from(1.5), // hold for 1.5 beats
+    },
+    false,              // below the line
+    Beat::from(4.0),    // starts at beat 4
+    -0.3,               // x position
+    1.2,                // slightly faster
+);
+
+// Using the beat! macro for precise values
+let precise_hold = Note::new(
+    NoteKind::Hold {
+        hold_beat: beat!(1, 1, 2), // 1.5 beats (1 + 1/2)
+    },
+    true,
+    beat!(4),
+    0.0,
+    1.0,
+);
+```
+
+```rust Flick and Drag
+use phichain_chart::note::{Note, NoteKind};
+use phichain_chart::beat::Beat;
+
+// Flick note
+let flick = Note::new(
+    NoteKind::Flick,
+    true,
+    Beat::from(6.0),
+    0.8,
+    1.0,
+);
+
+// Drag note
+let drag = Note::new(
+    NoteKind::Drag,
+    false,
+    Beat::from(8.0),
+    -0.5,
+    1.0,
+);
+```
+</CodeGroup>
+
+## Working with Notes
+
+<CodeGroup>
+```rust Checking Note Type
+let note = Note::new(NoteKind::Tap, true, Beat::ZERO, 0.0, 1.0);
+
+if note.kind.is_tap() {
+    println!("This is a tap note");
+}
+
+if note.kind.is_hold() {
+    println!("This is a hold note");
+}
+
+if note.kind.is_flick() {
+    println!("This is a flick note");
+}
+
+if note.kind.is_drag() {
+    println!("This is a drag note");
+}
+```
+
+```rust Hold Note Operations
+use phichain_chart::note::{Note, NoteKind};
+use phichain_chart::beat::Beat;
+
+let mut note = Note::new(
+    NoteKind::Hold {
+        hold_beat: Beat::from(2.0),
+    },
+    true,
+    Beat::from(4.0), // starts at beat 4
+    0.0,
+    1.0,
+);
+
+// Get hold duration
+if let Some(hold_beat) = note.hold_beat() {
+    println!("Hold duration: {} beats", hold_beat.value());
+}
+
+// Get end beat (start + duration)
+let end = note.end_beat(); // Beat 6.0
+println!("Note ends at beat {}", end.value());
+
+// Modify hold duration
+if let Some(hold_beat) = note.hold_beat_mut() {
+    *hold_beat = Beat::from(3.0); // change to 3 beat hold
+}
+
+// Set end beat directly
+note.set_end_beat(Beat::from(8.0)); // now holds from beat 4 to 8
+```
+
+```rust Note Ordering
+use phichain_chart::note::{Note, NoteKind};
+use phichain_chart::beat::Beat;
+
+let note1 = Note::new(NoteKind::Tap, true, Beat::from(2.0), 0.0, 1.0);
+let note2 = Note::new(NoteKind::Tap, true, Beat::from(4.0), 0.0, 1.0);
+
+// Notes can be compared by their beat position
+if note1 < note2 {
+    println!("note1 comes before note2");
+}
+
+// Sort notes by beat
+let mut notes = vec![note2, note1];
+notes.sort_by(|a, b| a.partial_cmp(b).unwrap());
+```
+</CodeGroup>
+
+## JSON Serialization
+
+<CodeGroup>
+```json Tap Note
+{
+  "kind": "tap",
+  "above": true,
+  "beat": [2, 0, 1],
+  "x": 0.5,
+  "speed": 1.0
+}
+```
+
+```json Hold Note
+{
+  "kind": {
+    "hold": {
+      "hold_beat": [1, 1, 2]
+    }
+  },
+  "above": false,
+  "beat": [4, 0, 1],
+  "x": -0.3,
+  "speed": 1.2
+}
+```
+
+```json Flick Note
+{
+  "kind": "flick",
+  "above": true,
+  "beat": [6, 0, 1],
+  "x": 0.8,
+  "speed": 1.0
+}
+```
+
+```json Drag Note
+{
+  "kind": "drag",
+  "above": false,
+  "beat": [8, 0, 1],
+  "x": -0.5,
+  "speed": 1.0
+}
+```
+</CodeGroup>
+
+## Note Properties Explained
+
+### Position (x)
+
+The horizontal position along the judgment line:
+- `0.0` = center of the line
+- Positive values = right side
+- Negative values = left side
+- Typical range: -1.0 to 1.0, but can go beyond
+
+### Above/Below
+
+Determines which side of the judgment line the note appears on:
+- `true` = above the line (notes fall down)
+- `false` = below the line (notes rise up)
+
+### Speed
+
+Multiplies the note's approach speed:
+- `1.0` = normal speed (affected by line speed events)
+- `> 1.0` = faster approach
+- `< 1.0` = slower approach
+- `0.5` = half speed (appears to move slowly)
+- `2.0` = double speed (appears to move quickly)
+
+### Beat Position
+
+Notes use the beat system with `[beat, numerator, denominator]` format (e.g., `[0, 1, 4]` for first quarter note). Notes are ordered by their beat position.
+
+## Examples
+
+<CodeGroup>
+```rust Pattern: Tap Stream
+// Create a stream of tap notes
+let mut notes = Vec::new();
+for i in 0..8 {
+    notes.push(Note::new(
+        NoteKind::Tap,
+        true,
+        Beat::from(i as f32),
+        0.0,
+        1.0,
+    ));
+}
+```
+
+```rust Pattern: Alternating Holds
+let mut notes = Vec::new();
+for i in 0..4 {
+    let above = i % 2 == 0;
+    notes.push(Note::new(
+        NoteKind::Hold {
+            hold_beat: Beat::from(1.0),
+        },
+        above,
+        Beat::from(i as f32 * 2.0),
+        if above { 0.5 } else { -0.5 },
+        1.0,
+    ));
+}
+```
+
+```rust Pattern: Speed Variation
+let notes = vec![
+    // Normal speed note
+    Note::new(NoteKind::Tap, true, Beat::from(0.0), 0.0, 1.0),
+    // Fast note (appears suddenly)
+    Note::new(NoteKind::Tap, true, Beat::from(1.0), 0.0, 3.0),
+    // Slow note (long approach)
+    Note::new(NoteKind::Tap, true, Beat::from(2.0), 0.0, 0.3),
+];
+```
+</CodeGroup>
+
+## Notes
+
+- Hold notes are the only note type with additional state (hold_beat)
+- For non-hold notes, `end_beat()` returns the same value as `beat`
+- Notes are sorted by beat position when needed
+- Speed only affects visual approach, not timing

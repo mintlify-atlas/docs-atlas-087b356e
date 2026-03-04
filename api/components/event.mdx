@@ -1,0 +1,429 @@
+---
+title: LineEvent
+description: Animation events that control judgment line behavior
+---
+
+## Overview
+
+LineEvents control how judgment lines move, rotate, and change appearance over time. Each event has a type (kind), a time range (start_beat to end_beat), and a value that can either transition smoothly or remain constant.
+
+## Types
+
+### LineEvent
+
+An animation event that modifies a line property.
+
+<ResponseField name="kind" type="LineEventKind" required>
+  Which property this event affects (X, Y, Rotation, Opacity, or Speed)
+</ResponseField>
+
+<ResponseField name="start_beat" type="Beat" required>
+  When the event begins taking effect
+</ResponseField>
+
+<ResponseField name="end_beat" type="Beat" required>
+  When the event stops taking effect
+</ResponseField>
+
+<ResponseField name="value" type="LineEventValue" required>
+  The value(s) for this event - either a transition or constant
+</ResponseField>
+
+### LineEventKind
+
+The type of property being animated.
+
+<ResponseField name="X" type="u8 = 1">
+  Horizontal position (screen coordinates, 0 = center)
+</ResponseField>
+
+<ResponseField name="Y" type="u8 = 2">
+  Vertical position (screen coordinates, 0 = center)
+</ResponseField>
+
+<ResponseField name="Rotation" type="u8 = 3">
+  Rotation angle in degrees
+</ResponseField>
+
+<ResponseField name="Opacity" type="u8 = 4">
+  Line visibility (0.0 = invisible, 1.0 = fully visible)
+</ResponseField>
+
+<ResponseField name="Speed" type="u8 = 5">
+  Note movement speed multiplier
+</ResponseField>
+
+### LineEventValue
+
+The value that the event applies to the line property.
+
+<Expandable title="Transition">
+  Smoothly interpolates between start and end values using an easing function.
+  
+  ```rust
+  LineEventValue::Transition {
+      start: f32,
+      end: f32,
+      easing: Easing,
+  }
+  ```
+  
+  <ResponseField name="start" type="f32" required>
+    Starting value at start_beat
+  </ResponseField>
+  
+  <ResponseField name="end" type="f32" required>
+    Ending value at end_beat
+  </ResponseField>
+  
+  <ResponseField name="easing" type="Easing" required>
+    Easing function for interpolation (see the Phichain format documentation for easing details)
+  </ResponseField>
+</Expandable>
+
+<Expandable title="Constant">
+  Maintains a constant value throughout the event duration.
+  
+  ```rust
+  LineEventValue::Constant(f32)
+  ```
+  
+  <ResponseField name="value" type="f32" required>
+    The constant value to maintain
+  </ResponseField>
+</Expandable>
+
+## Creating Events
+
+<CodeGroup>
+```rust Position Animation
+use phichain_chart::event::{LineEvent, LineEventKind, LineEventValue};
+use phichain_chart::easing::Easing;
+use phichain_chart::beat::Beat;
+
+// Move line horizontally from left to right
+let x_event = LineEvent {
+    kind: LineEventKind::X,
+    start_beat: Beat::ZERO,
+    end_beat: Beat::from(4.0),
+    value: LineEventValue::transition(-0.5, 0.5, Easing::Linear),
+};
+
+// Move line vertically with smooth easing
+let y_event = LineEvent {
+    kind: LineEventKind::Y,
+    start_beat: Beat::from(4.0),
+    end_beat: Beat::from(8.0),
+    value: LineEventValue::transition(0.0, 0.3, Easing::EaseInOutSine),
+};
+```
+
+```rust Rotation Animation
+use phichain_chart::event::{LineEvent, LineEventKind, LineEventValue};
+use phichain_chart::easing::Easing;
+use phichain_chart::beat::Beat;
+
+// Rotate 360 degrees
+let rotation_event = LineEvent {
+    kind: LineEventKind::Rotation,
+    start_beat: Beat::ZERO,
+    end_beat: Beat::from(8.0),
+    value: LineEventValue::transition(0.0, 360.0, Easing::Linear),
+};
+
+// Spin with ease in/out
+let smooth_rotation = LineEvent {
+    kind: LineEventKind::Rotation,
+    start_beat: Beat::from(8.0),
+    end_beat: Beat::from(12.0),
+    value: LineEventValue::transition(0.0, 180.0, Easing::EaseInOutQuad),
+};
+```
+
+```rust Opacity and Speed
+use phichain_chart::event::{LineEvent, LineEventKind, LineEventValue};
+use phichain_chart::easing::Easing;
+use phichain_chart::beat::Beat;
+
+// Fade in
+let fade_in = LineEvent {
+    kind: LineEventKind::Opacity,
+    start_beat: Beat::ZERO,
+    end_beat: Beat::from(2.0),
+    value: LineEventValue::transition(0.0, 1.0, Easing::Linear),
+};
+
+// Keep line visible
+let stay_visible = LineEvent {
+    kind: LineEventKind::Opacity,
+    start_beat: Beat::from(2.0),
+    end_beat: Beat::from(8.0),
+    value: LineEventValue::constant(1.0),
+};
+
+// Speed up notes over time
+let speed_ramp = LineEvent {
+    kind: LineEventKind::Speed,
+    start_beat: Beat::from(8.0),
+    end_beat: Beat::from(12.0),
+    value: LineEventValue::transition(5.0, 20.0, Easing::EaseInQuad),
+};
+```
+
+```rust Constant Values
+use phichain_chart::event::{LineEvent, LineEventKind, LineEventValue};
+use phichain_chart::beat::Beat;
+
+// Keep line at center
+let centered = LineEvent {
+    kind: LineEventKind::X,
+    start_beat: Beat::ZERO,
+    end_beat: Beat::from(4.0),
+    value: LineEventValue::constant(0.0),
+};
+
+// Normal speed
+let normal_speed = LineEvent {
+    kind: LineEventKind::Speed,
+    start_beat: Beat::ZERO,
+    end_beat: Beat::from(16.0),
+    value: LineEventValue::constant(10.0),
+};
+```
+</CodeGroup>
+
+## Event Evaluation
+
+Events can be evaluated at any beat to get the current value:
+
+<CodeGroup>
+```rust Basic Evaluation
+use phichain_chart::event::{LineEvent, EventEvaluationResult};
+
+let event = LineEvent {
+    kind: LineEventKind::X,
+    start_beat: Beat::ZERO,
+    end_beat: Beat::from(4.0),
+    value: LineEventValue::transition(0.0, 1.0, Easing::Linear),
+};
+
+// Evaluate at different beats
+let result = event.evaluate(2.0); // halfway through
+match result {
+    EventEvaluationResult::Affecting(value) => {
+        println!("Current value: {}", value); // 0.5
+    }
+    _ => {}
+}
+```
+
+```rust Evaluation Results
+use phichain_chart::event::EventEvaluationResult;
+
+let result = event.evaluate(beat_value);
+
+match result {
+    EventEvaluationResult::Affecting(value) => {
+        // The event is currently active and affecting the line
+        println!("Active value: {}", value);
+    }
+    EventEvaluationResult::Inherited { from, value } => {
+        // The beat is after the event ended, value is inherited
+        println!("Inherited {} from beat {}", value, from.value());
+    }
+    EventEvaluationResult::Unaffected => {
+        // The beat is before the event starts
+        println!("Event hasn't started yet");
+    }
+}
+
+// Extract value if available
+if let Some(value) = result.value() {
+    println!("Value: {}", value);
+}
+```
+</CodeGroup>
+
+## Helper Methods
+
+<CodeGroup>
+```rust LineEventValue Helpers
+use phichain_chart::event::LineEventValue;
+use phichain_chart::easing::Easing;
+
+// Create values
+let transition = LineEventValue::transition(0.0, 1.0, Easing::Linear);
+let constant = LineEventValue::constant(0.5);
+
+// Check type
+if transition.is_transition() {
+    println!("This is a transition");
+}
+if constant.is_constant() {
+    println!("This is a constant");
+}
+
+// Get start/end values
+let start = transition.start(); // 0.0
+let end = transition.end();     // 1.0
+
+// For constants, start and end are the same
+assert_eq!(constant.start(), constant.end());
+
+// Convert between types
+let as_constant = transition.into_constant(); // uses start value
+let as_transition = constant.into_transition(); // start = end = value
+
+// Negate values
+let negated = transition.negated(); // start: 0.0, end: -1.0
+```
+
+```rust LineEventKind Helpers
+use phichain_chart::event::LineEventKind;
+
+let kind = LineEventKind::X;
+
+if kind.is_x() {
+    println!("This is an X position event");
+}
+if kind.is_y() {
+    println!("This is a Y position event");
+}
+if kind.is_rotation() {
+    println!("This is a rotation event");
+}
+if kind.is_opacity() {
+    println!("This is an opacity event");
+}
+if kind.is_speed() {
+    println!("This is a speed event");
+}
+```
+</CodeGroup>
+
+## JSON Serialization
+
+<CodeGroup>
+```json Transition Event
+{
+  "kind": "x",
+  "start_beat": [0, 0, 1],
+  "end_beat": [4, 0, 1],
+  "value": {
+    "transition": {
+      "start": -0.5,
+      "end": 0.5,
+      "easing": "linear"
+    }
+  }
+}
+```
+
+```json Constant Event
+{
+  "kind": "speed",
+  "start_beat": [0, 0, 1],
+  "end_beat": [16, 0, 1],
+  "value": {
+    "constant": 10.0
+  }
+}
+```
+
+```json With Custom Easing
+{
+  "kind": "rotation",
+  "start_beat": [0, 0, 1],
+  "end_beat": [8, 0, 1],
+  "value": {
+    "transition": {
+      "start": 0.0,
+      "end": 360.0,
+      "easing": "ease_in_out_sine"
+    }
+  }
+}
+```
+</CodeGroup>
+
+## Event Coordination
+
+<CodeGroup>
+```rust Multiple Events on Same Line
+use phichain_chart::serialization::SerializedLine;
+use phichain_chart::line::Line;
+
+let line = SerializedLine::new(
+    Line { name: "Animated Line".to_string() },
+    vec![],
+    vec![
+        // Move horizontally
+        LineEvent {
+            kind: LineEventKind::X,
+            start_beat: Beat::ZERO,
+            end_beat: Beat::from(8.0),
+            value: LineEventValue::transition(-0.5, 0.5, Easing::Linear),
+        },
+        // Move vertically at same time
+        LineEvent {
+            kind: LineEventKind::Y,
+            start_beat: Beat::ZERO,
+            end_beat: Beat::from(8.0),
+            value: LineEventValue::transition(-0.3, 0.3, Easing::Linear),
+        },
+        // Rotate while moving
+        LineEvent {
+            kind: LineEventKind::Rotation,
+            start_beat: Beat::ZERO,
+            end_beat: Beat::from(8.0),
+            value: LineEventValue::transition(0.0, 360.0, Easing::Linear),
+        },
+        // Keep visible
+        LineEvent {
+            kind: LineEventKind::Opacity,
+            start_beat: Beat::ZERO,
+            end_beat: Beat::from(8.0),
+            value: LineEventValue::constant(1.0),
+        },
+    ],
+    vec![],
+    vec![],
+);
+```
+
+```rust Sequential Events
+// Create a sequence of movements
+let events = vec![
+    // Move right
+    LineEvent {
+        kind: LineEventKind::X,
+        start_beat: Beat::from(0.0),
+        end_beat: Beat::from(4.0),
+        value: LineEventValue::transition(0.0, 0.5, Easing::EaseOutQuad),
+    },
+    // Then move left
+    LineEvent {
+        kind: LineEventKind::X,
+        start_beat: Beat::from(4.0),
+        end_beat: Beat::from(8.0),
+        value: LineEventValue::transition(0.5, -0.5, Easing::EaseInQuad),
+    },
+    // Finally return to center
+    LineEvent {
+        kind: LineEventKind::X,
+        start_beat: Beat::from(8.0),
+        end_beat: Beat::from(12.0),
+        value: LineEventValue::transition(-0.5, 0.0, Easing::EaseInOutQuad),
+    },
+];
+```
+</CodeGroup>
+
+## Notes
+
+- Events of the same kind can overlap - the game typically uses the most recent active event
+- Speed events affect how fast notes approach the line, not the line's movement speed
+- Opacity affects both the line and notes on it
+- Position coordinates: (0, 0) is screen center, positive X is right, positive Y is up
+- Rotation is in degrees, clockwise
+- After an event ends, its end value is typically inherited until another event of the same kind begins

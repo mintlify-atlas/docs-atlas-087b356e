@@ -1,0 +1,112 @@
+---
+title: Chart Format Overview
+description: Understanding the different chart formats in Phichain and when to use each
+---
+
+Phichain supports multiple chart formats to provide flexibility and compatibility with different tools and workflows. Each format serves a specific purpose in the charting ecosystem.
+
+## Available Formats
+
+Phichain works with four distinct chart formats:
+
+<CardGroup cols={2}>
+  <Card title="Phichain Native" icon="link" href="/formats/phichain">
+    The primary editing format with advanced features
+  </Card>
+  <Card title="Official Phigros" icon="gamepad" href="/formats/official">
+    Official game format for compatibility
+  </Card>
+  <Card title="RPE Format" icon="edit" href="/formats/rpe">
+    Re:PhiEdit format for community tools
+  </Card>
+  <Card title="Primitive" icon="code" href="/formats/primitive">
+    Internal representation for conversions
+  </Card>
+</CardGroup>
+
+## Why Multiple Formats?
+
+Different formats exist for several reasons:
+
+### Compatibility
+The **Official format** ensures charts work in the actual Phigros game, while **RPE format** enables compatibility with popular community editors like Re:PhiEdit.
+
+### Feature Support
+The **Phichain native format** includes advanced features not available in other formats:
+- Child lines (hierarchical line structures)
+- Curve note tracks
+- Extended metadata
+- Advanced event handling
+
+### Internal Processing
+The **Primitive format** serves as a common intermediate representation:
+- Simplifies conversions between formats
+- Used internally by the compiler and renderer
+- Provides a clean, normalized structure
+
+## Format Conversion Flow
+
+```mermaid
+graph LR
+    A[Phichain Native] --> B[Primitive]
+    C[Official] --> B
+    D[RPE] --> B
+    B --> A
+    B --> C
+    B --> D
+```
+
+All format conversions go through the Primitive format as an intermediate step. This design:
+- Reduces code complexity (N formats instead of N² converters)
+- Ensures consistency across conversions
+- Makes adding new formats easier
+
+## Choosing a Format
+
+<AccordionGroup>
+  <Accordion title="For editing charts">
+    Use **Phichain native format** (`.json` with full features). This preserves all editing metadata and advanced features.
+  </Accordion>
+  
+  <Accordion title="For testing in Phigros">
+    Convert to **Official format**. This is the only format the actual game can read.
+  </Accordion>
+  
+  <Accordion title="For sharing with Re:PhiEdit users">
+    Export to **RPE format**. This allows others to open your chart in Re:PhiEdit.
+  </Accordion>
+  
+  <Accordion title="For programmatic processing">
+    Use **Primitive format**. This simplified structure is easier to work with programmatically.
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Converting from Phichain native to other formats may lose some features:
+  - Child lines will be flattened
+  - Curve note tracks will be converted to discrete notes
+  - Some metadata may be lost
+</Warning>
+
+## Format Features Comparison
+
+| Feature | Phichain | Official | RPE | Primitive |
+|---------|----------|----------|-----|----------|
+| Basic notes | ✓ | ✓ | ✓ | ✓ |
+| Line events | ✓ | ✓ | ✓ | ✓ |
+| Easing functions | Full | Linear only | Full | Full |
+| Custom BPM list | ✓ | Single BPM | ✓ | ✓ |
+| Child lines | ✓ | ✗ | ✗ | ✗ |
+| Curve note tracks | ✓ | ✗ | ✗ | ✗ |
+| Event layers | ✗ | ✗ | ✓ | ✗ |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Phichain Format" icon="file-code" href="/formats/phichain">
+    Learn about the native format structure
+  </Card>
+  <Card title="Format Conversion" icon="arrow-right-arrow-left" href="/guides/conversion">
+    Convert between different formats
+  </Card>
+</CardGroup>

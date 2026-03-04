@@ -1,0 +1,253 @@
+---
+title: Building from Source
+description: Learn how to build Phichain from source, including prerequisites, build commands, and development setup
+---
+
+This guide will help you build Phichain from source and set up a development environment.
+
+## Prerequisites
+
+<Steps>
+  <Step title="Install Rust">
+    Phichain requires Rust to build. Install the latest stable version using rustup:
+
+    ```bash
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+
+    After installation, verify the installation:
+
+    ```bash
+    rustc --version
+    cargo --version
+    ```
+
+    <Note>
+      The project uses Rust 2021 edition. Any recent stable Rust version should work.
+    </Note>
+  </Step>
+
+  <Step title="Install Platform Dependencies">
+    Phichain uses Bevy 0.16.1, which requires platform-specific dependencies.
+
+    ### Linux
+
+    Install the required development packages:
+
+    ```bash
+    sudo apt-get update
+    sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0
+    sudo apt-get install -y libwayland-dev libxkbcommon-dev
+    ```
+
+    ### macOS
+
+    No additional dependencies required. Xcode Command Line Tools should be sufficient:
+
+    ```bash
+    xcode-select --install
+    ```
+
+    ### Windows
+
+    Install Visual Studio 2019 or newer with C++ build tools, or install the standalone [Build Tools for Visual Studio](https://visualstudio.microsoft.com/downloads/).
+
+    <Warning>
+      Make sure to include the "Desktop development with C++" workload.
+    </Warning>
+  </Step>
+
+  <Step title="Clone the Repository">
+    Clone the Phichain repository:
+
+    ```bash
+    git clone https://github.com/Ivan-1F/phichain.git
+    cd phichain
+    ```
+  </Step>
+</Steps>
+
+## Building the Project
+
+### Development Build
+
+For development with fast compile times:
+
+```bash
+cargo build
+```
+
+This will build all workspace crates in debug mode with optimized dependencies (opt-level 3 for dependencies, opt-level 1 for project code).
+
+### Release Build
+
+For production builds with full optimizations:
+
+```bash
+cargo build --release
+```
+
+Release builds enable:
+- Link-time optimization (LTO)
+- Maximum optimization level (opt-level 3)
+- Single codegen unit for better optimization
+- No incremental compilation
+- No debug symbols
+
+### Building Individual Crates
+
+Phichain is organized as a workspace with multiple binary crates. You can build them individually:
+
+```bash
+# Build the editor
+cargo build -p phichain --release
+
+# Build the converter
+cargo build -p phichain-converter --release
+
+# Build the renderer
+cargo build -p phichain-renderer --release
+```
+
+<Note>
+  Building individual binaries is required when cross-compiling due to Cargo workspace limitations.
+</Note>
+
+## Running the Applications
+
+### Phichain Editor
+
+Run the main chart editor:
+
+```bash
+cargo run -p phichain
+```
+
+### Phichain Converter
+
+Convert charts between different formats:
+
+```bash
+cargo run -p phichain-converter -- --help
+```
+
+### Phichain Renderer
+
+Render charts to video:
+
+```bash
+cargo run -p phichain-renderer -- --help
+```
+
+## Development Commands
+
+### Running Tests
+
+```bash
+cargo test
+```
+
+### Code Formatting
+
+Check code formatting:
+
+```bash
+cargo fmt --all -- --check
+```
+
+Automatically format code:
+
+```bash
+cargo fmt --all
+```
+
+### Linting with Clippy
+
+```bash
+cargo clippy --all-features --all-targets -- -D warnings
+```
+
+<Warning>
+  The CI pipeline requires all clippy warnings to be addressed. Use `-D warnings` to ensure no warnings are present.
+</Warning>
+
+## Development Setup
+
+### Editor Configuration
+
+#### VS Code
+
+Recommended extensions:
+- [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer) - Rust language support
+- [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb) - Debugger
+
+#### Other Editors
+
+Most editors support Rust through rust-analyzer. See the [rust-analyzer manual](https://rust-analyzer.github.io/) for setup instructions.
+
+### Fast Compile Times
+
+Phichain is configured for fast development iteration:
+
+1. **Optimized Dependencies**: Dependencies are compiled with `opt-level = 3` even in debug mode
+2. **Project Code**: Your code compiles with `opt-level = 1` for faster builds
+3. **Incremental Compilation**: Enabled by default in debug mode
+
+<Accordion title="Advanced: Further Optimize Compile Times">
+  Install the faster linker for your platform:
+
+  **Linux**: Use `mold` or `lld`
+  ```bash
+  # Install mold
+  cargo install mold
+  ```
+
+  **macOS**: Use `zld`
+  ```bash
+  brew install michaeleisel/zld/zld
+  ```
+
+  **Windows**: Use `lld` (included with Rust)
+
+  Add to `.cargo/config.toml`:
+  ```toml
+  [target.x86_64-unknown-linux-gnu]
+  linker = "clang"
+  rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+  ```
+</Accordion>
+
+## Troubleshooting
+
+### Compilation Errors
+
+<Accordion title="Missing system libraries on Linux">
+  If you encounter linking errors, ensure all Bevy dependencies are installed:
+  
+  ```bash
+  sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev
+  ```
+</Accordion>
+
+<Accordion title="Out of memory during compilation">
+  Reduce parallel compilation jobs:
+  
+  ```bash
+  cargo build -j 2
+  ```
+</Accordion>
+
+<Accordion title="wgpu/rendering errors">
+  Make sure your graphics drivers are up to date. Phichain uses WebGL2/WebGPU for rendering.
+</Accordion>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture" icon="sitemap" href="/development/architecture">
+    Learn about the codebase structure and design
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="/development/contributing">
+    Start contributing to Phichain
+  </Card>
+</CardGroup>

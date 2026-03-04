@@ -1,0 +1,110 @@
+---
+title: 'Editor Overview'
+description: 'Introduction to the Phichain editor - a modern chart creation tool for Phigros'
+---
+
+## What is the Phichain Editor?
+
+The Phichain editor is a powerful, modern chart creation tool for Phigros-style rhythm games. Built with Rust and the Bevy game engine, it provides a professional environment for creating complex charts with precise timing and advanced features.
+
+## Key Features
+
+### Real-time Preview
+
+The editor includes an integrated game viewport that allows you to preview your chart in real-time as you work. This immediate feedback loop helps you create better charts faster.
+
+### Multi-line Editing
+
+Phichain supports complex multi-line charts with:
+- Multiple judgment lines with independent movement
+- Per-line event timelines for rotation, position, and opacity
+- Visual timeline representation for easy editing
+
+### Advanced Note Types
+
+Create charts with all standard Phigros note types:
+- **Tap notes** - Basic single hits
+- **Drag notes** - Sliding notes
+- **Flick notes** - Swipe notes
+- **Hold notes** - Sustained notes with adjustable length
+- **Curve notes** - Advanced curved hold notes with custom paths
+
+### Professional Tools
+
+<CardGroup cols={2}>
+  <Card title="Undo/Redo" icon="rotate-left">
+    Full history tracking with unlimited undo/redo support
+  </Card>
+  
+  <Card title="Copy/Paste" icon="clipboard">
+    Copy notes and events between lines and projects
+  </Card>
+  
+  <Card title="Auto-save" icon="floppy-disk">
+    Automatic backup system to prevent data loss
+  </Card>
+  
+  <Card title="Keyboard Shortcuts" icon="keyboard">
+    Extensive keyboard shortcuts for efficient workflow
+  </Card>
+</CardGroup>
+
+### Timeline-based Interface
+
+The editor uses a timeline-based interface inspired by modern DAWs and video editors:
+- Vertical timeline showing notes and events over time
+- Adjustable zoom and density for precision editing
+- Beat grid with BPM change visualization
+- Multiple timelines for different lines and event types
+
+## Interface Philosophy
+
+### Modular Panel System
+
+Phichain uses a flexible docking panel system powered by `egui_dock`. You can:
+- Arrange panels to suit your workflow
+- Open and close panels as needed via the Tabs menu
+- Save and load custom layouts
+
+### Non-blocking Workflow
+
+The editor is designed to keep you in the flow:
+- Non-blocking project loading
+- Background autosave
+- Responsive UI even with complex charts
+
+### Visual Feedback
+
+Every action provides immediate visual feedback:
+- Real-time note preview on the timeline
+- Waveform and spectrogram visualization
+- Color-coded note types and selection states
+- Beat lines and BPM change indicators
+
+## Project Structure
+
+Phichain projects are directory-based, containing:
+- `chart.json` - Chart data (notes, lines, events)
+- `meta.json` - Project metadata (title, artist, charter, difficulty)
+- `music.*` - Audio file (MP3, OGG, FLAC, WAV)
+- `illustration.*` - Cover image (optional)
+- `.backup/` - Automatic backup files
+
+<Note>
+  Phichain uses its own chart format but can import and export official Phigros charts.
+</Note>
+
+## Getting Started
+
+To start using the editor:
+
+1. **Create a new project** from the home screen
+2. **Import your music** and set basic metadata
+3. **Add judgment lines** using the Line List panel
+4. **Place notes** on the timeline using hotkeys (Q/W/E/R)
+5. **Preview** your chart in the Game panel
+6. **Export** to official format when ready
+
+<Card title="Next Steps" icon="arrow-right" href="/editor/interface">
+  Learn about the editor's interface components and panels
+</Card>

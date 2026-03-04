@@ -1,80 +1,190 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Create your first Phigros chart with Phichain in minutes
 ---
 
-## Get started in three steps
+This guide will walk you through creating your first chart in Phichain, from launching the editor to exporting your finished work.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, make sure you have:
+- Phichain installed (see [Installation](/installation))
+- An audio file for your chart (MP3, OGG, FLAC, or WAV format)
+- Basic understanding of rhythm game charting concepts
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+## Create a new project
+
+<Steps>
+  <Step title="Launch Phichain">
+    Open the Phichain editor by running the executable. On first launch, you'll be prompted to select your preferred language.
+  </Step>
+  
+  <Step title="Start a new project">
+    Click **New Project** from the home screen. Fill in the project metadata:
+    - **Name**: Your chart's title
+    - **Composer**: Music artist name
+    - **Charter**: Your name
+    - **Level**: Difficulty rating
+    - **Music File**: Browse and select your audio file
+    - **Illustration** (optional): Cover art for your chart
+  </Step>
+  
+  <Step title="Configure initial settings">
+    Set your chart's BPM (beats per minute) in the **BPM List** panel. You can add multiple BPM points if your song has tempo changes.
+  </Step>
+</Steps>
+
+## Understanding the interface
+
+The Phichain editor is organized into several key areas:
+
+<CardGroup cols={2}>
+  <Card title="Timeline" icon="timeline">
+    The main editing area where you place and edit notes
+  </Card>
+  <Card title="Game Preview" icon="gamepad">
+    Real-time playback view to test your chart
+  </Card>
+  <Card title="Inspector" icon="sliders">
+    Property editor for selected notes and events
+  </Card>
+  <Card title="Line List" icon="list">
+    Manage judgment lines and switch between them
+  </Card>
+</CardGroup>
+
+See the [Interface Guide](/editor/interface) for detailed information about each panel.
+
+## Add your first notes
+
+<Steps>
+  <Step title="Select a judgment line">
+    In the **Line List** panel, ensure Line 1 is selected. You can switch between lines using **Ctrl+1** through **Ctrl+9**.
+  </Step>
+  
+  <Step title="Place notes on the timeline">
+    Use the following hotkeys to place different note types:
+    - **Q**: Tap note
+    - **W**: Drag note
+    - **E**: Hold note
+    - **R**: Flick note
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    Click on the timeline at the desired beat position to place the note.
+  </Step>
+  
+  <Step title="Adjust note position">
+    - Use **Arrow Keys** to move selected notes
+    - Hold **Shift** for fine adjustments
+    - Drag notes horizontally to change their x-position
+    - Toggle above/below line with **F**
+  </Step>
+  
+  <Step title="Create hold notes">
+    For hold notes:
+    1. Place the note with **E**
+    2. Hold **Alt** and drag down to extend the hold duration
+    3. Release to set the length
+  </Step>
+</Steps>
 
-### Step 2: Deploy your changes
+<Tip>
+Enable beat snapping in **Timeline Settings** to align notes to grid positions automatically.
+</Tip>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Preview your chart
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Steps>
+  <Step title="Open the game panel">
+    Click the **Game** tab or press **Space** to toggle playback.
+  </Step>
+  
+  <Step title="Play through your chart">
+    The chart will play from the current timeline position. Use:
+    - **Space**: Play/pause
+    - **[**: Jump to previous beat
+    - **]**: Jump to next beat
+  </Step>
+  
+  <Step title="Adjust as needed">
+    Return to the timeline to make adjustments based on your playthrough.
+  </Step>
+</Steps>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+## Save your work
 
-### Step 3: Go live
+Phichain includes autosave functionality, but you should also save manually:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+<CodeGroup>
+```text Hotkey
+Ctrl+S
+```
+
+```text Menu
+File > Save Project
+```
+</CodeGroup>
+
+Your project is saved as a `.phichain` file along with associated assets in the project directory.
+
+## Export to official format
+
+When you're ready to share your chart:
+
+<Steps>
+  <Step title="Open export dialog">
+    Go to **Export > Export Official Chart** or press **Ctrl+E**.
+  </Step>
+  
+  <Step title="Configure export settings">
+    Choose output location and verify chart metadata.
+  </Step>
+  
+  <Step title="Export">
+    Click **Export** to generate a `chart.zip` file compatible with official Phigros format.
+  </Step>
+</Steps>
+
+## Common keyboard shortcuts
+
+Here are essential shortcuts to speed up your workflow:
+
+| Shortcut | Action |
+|----------|--------|
+| **Ctrl+S** | Save project |
+| **Ctrl+Z** | Undo |
+| **Ctrl+Shift+Z** | Redo |
+| **Ctrl+C** | Copy selected notes |
+| **Ctrl+V** | Paste notes |
+| **Ctrl+X** | Cut notes |
+| **Delete** | Delete selected notes |
+| **Q/W/E/R** | Place Tap/Drag/Hold/Flick notes |
+| **Arrow Keys** | Move selected notes |
+| **Space** | Play/pause |
+| **Ctrl+1-9** | Switch between lines |
+
+See [Keyboard Shortcuts](/editor/keyboard-shortcuts) for the complete reference.
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Learn basic charting" icon="graduation-cap" href="/editor/basic-charting">
+    Master the fundamentals of chart creation
+  </Card>
+  <Card title="Explore advanced features" icon="wand-magic-sparkles" href="/editor/advanced-features">
+    Discover events, easing, and curve notes
+  </Card>
+  <Card title="Understand chart formats" icon="file-code" href="/formats/overview">
+    Learn about different chart format types
+  </Card>
+  <Card title="Use CLI tools" icon="terminal" href="/tools/converter">
+    Convert charts with command-line utilities
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+## Getting help
+
+If you encounter issues or have questions:
+
+- Join the [Discord community](https://phicha.in/discord)
+- Join the [QQ Group](https://phicha.in/qq) (中文支持)
+- Report bugs on [GitHub Issues](https://github.com/ivan-1f/phichain/issues)

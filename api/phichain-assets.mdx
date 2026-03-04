@@ -1,0 +1,439 @@
+---
+title: phichain-assets
+description: Asset management library for loading game resources and images
+---
+
+# phichain-assets
+
+The `phichain-assets` crate manages game assets including note sprites, line textures, hit effects, and audio resources for the Phichain game engine.
+
+## Installation
+
+Add this to your `Cargo.toml`:
+
+```toml
+[dependencies]
+phichain-assets = "1.0.0-beta.5"
+bevy = "0.16.1"
+```
+
+### Dependencies
+
+The crate depends on:
+- `bevy` 0.16.1 (for asset loading and management)
+- `bevy_asset_loader` 0.23.0-rc.4 (for declarative asset loading)
+- `bevy_kira_audio` 0.23.0 (for audio assets)
+- `bevy_egui` 0.35.1 (optional, for editor integration)
+
+## Core Plugin
+
+<ParamField path="AssetsPlugin" type="struct">
+  The main asset management plugin.
+  
+  ```rust
+  use bevy::prelude::*;
+  use phichain_assets::AssetsPlugin;
+  
+  fn main() {
+      App::new()
+          .add_plugins(DefaultPlugins)
+          .add_plugins(AssetsPlugin)
+          .run();
+  }
+  ```
+</ParamField>
+
+## Asset Collections
+
+### ImageAssets
+
+<ParamField path="ImageAssets" type="struct">
+  Collection of all image assets used in the game.
+  
+  ```rust
+  use phichain_assets::ImageAssets;
+  use bevy::prelude::*;
+  
+  fn spawn_note(
+      mut commands: Commands,
+      image_assets: Res<ImageAssets>,
+  ) {
+      // Spawn a tap note sprite
+      commands.spawn(Sprite::from_image(image_assets.tap.clone()));
+  }
+  ```
+</ParamField>
+
+<Accordion title="Available Image Assets">
+  **Note Sprites:**
+  - `tap` - Tap note image
+  - `drag` - Drag note image
+  - `hold` - Hold note body image
+  - `hold_head` - Hold note head image
+  - `hold_tail` - Hold note tail image
+  - `flick` - Flick note image
+  
+  **Highlighted Variants:**
+  - `tap_highlight` - Highlighted tap note
+  - `drag_highlight` - Highlighted drag note
+  - `hold_highlight` - Highlighted hold body
+  - `hold_head_highlight` - Highlighted hold head
+  - `flick_highlight` - Highlighted flick note
+  
+  **Effects:**
+  - `line` - Judgment line texture
+  - `hit` - Hit effect sprite
+</Accordion>
+
+### AudioAssets
+
+<ParamField path="AudioAssets" type="struct">
+  Collection of audio assets for hit sounds and effects.
+  
+  ```rust
+  use phichain_assets::AudioAssets;
+  use bevy::prelude::*;
+  use bevy_kira_audio::prelude::*;
+  
+  fn play_hit_sound(
+      audio: Res<Audio>,
+      audio_assets: Res<AudioAssets>,
+  ) {
+      audio.play(audio_assets.click.clone());
+  }
+  ```
+</ParamField>
+
+<Accordion title="Available Audio Assets">
+  - `click` - Click/tap sound effect (OGG format)
+  - `drag` - Drag sound effect (OGG format)
+  - `flick` - Flick sound effect (OGG format)
+  - `metronome` - Metronome tick sound (WAV format)
+</Accordion>
+
+## Asset Setup
+
+<ParamField path="setup_assets" type="function">
+  Configure the Bevy asset root directory.
+  
+  This function sets the `BEVY_ASSET_ROOT` environment variable:
+  - In debug builds: Uses the project root directory
+  - In release builds: Uses the executable's parent directory
+  - Can be overridden with `PHICHAIN_ASSET_ROOT` environment variable
+  
+  ```rust
+  use phichain_assets::setup_assets;
+  use bevy::prelude::*;
+  
+  fn main() {
+      // Call before creating the App
+      setup_assets();
+      
+      App::new()
+          .add_plugins(DefaultPlugins)
+          .run();
+  }
+  ```
+</ParamField>
+
+## Asset Directory Structure
+
+Assets should be organized in the following structure:
+
+```
+project_root/
+├── assets/
+│   ├── image/
+│   │   ├── tap.png
+│   │   ├── drag.png
+│   │   ├── hold.png
+│   │   ├── hold_head.png
+│   │   ├── hold_tail.png
+│   │   ├── flick.png
+│   │   ├── tap.highlight.png
+│   │   ├── drag.highlight.png
+│   │   ├── hold.highlight.png
+│   │   ├── hold_head.highlight.png
+│   │   ├── flick.highlight.png
+│   │   ├── line.png
+│   │   └── hit.png
+│   └── audio/
+│       ├── click.ogg
+│       ├── drag.ogg
+│       ├── flick.ogg
+│       └── metronome.wav
+└── Cargo.toml
+```
+
+## Complete Examples
+
+<CodeGroup>
+```rust Basic Usage
+use bevy::prelude::*;
+use phichain_assets::{setup_assets, AssetsPlugin, ImageAssets, AudioAssets};
+use bevy_kira_audio::prelude::*;
+
+fn main() {
+    // Setup asset paths
+    setup_assets();
+    
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .add_plugins(AudioPlugin)
+        .add_plugins(AssetsPlugin)
+        .add_systems(Startup, spawn_sprites)
+        .add_systems(Update, play_sounds)
+        .run();
+}
+
+fn spawn_sprites(
+    mut commands: Commands,
+    image_assets: Res<ImageAssets>,
+) {
+    commands.spawn(Camera2d);
+    
+    // Spawn different note types
+    commands.spawn((
+        Sprite::from_image(image_assets.tap.clone()),
+        Transform::from_xyz(-100.0, 0.0, 0.0),
+    ));
+    
+    commands.spawn((
+        Sprite::from_image(image_assets.drag.clone()),
+        Transform::from_xyz(0.0, 0.0, 0.0),
+    ));
+    
+    commands.spawn((
+        Sprite::from_image(image_assets.flick.clone()),
+        Transform::from_xyz(100.0, 0.0, 0.0),
+    ));
+}
+
+fn play_sounds(
+    audio: Res<Audio>,
+    audio_assets: Res<AudioAssets>,
+    keyboard: Res<ButtonInput<KeyCode>>,
+) {
+    if keyboard.just_pressed(KeyCode::Digit1) {
+        audio.play(audio_assets.click.clone());
+    }
+    if keyboard.just_pressed(KeyCode::Digit2) {
+        audio.play(audio_assets.drag.clone());
+    }
+    if keyboard.just_pressed(KeyCode::Digit3) {
+        audio.play(audio_assets.flick.clone());
+    }
+}
+```
+
+```rust Custom Asset Root
+use std::env;
+use phichain_assets::setup_assets;
+use bevy::prelude::*;
+
+fn main() {
+    // Set custom asset root
+    env::set_var("PHICHAIN_ASSET_ROOT", "/path/to/custom/assets");
+    
+    setup_assets();
+    
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .run();
+}
+```
+
+```rust Preload Assets
+use bevy::prelude::*;
+use phichain_assets::{setup_assets, AssetsPlugin, ImageAssets, AudioAssets};
+
+fn main() {
+    setup_assets();
+    
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .add_plugins(AssetsPlugin)
+        .add_systems(Startup, wait_for_assets)
+        .run();
+}
+
+fn wait_for_assets(
+    image_assets: Option<Res<ImageAssets>>,
+    audio_assets: Option<Res<AudioAssets>>,
+) {
+    if let (Some(_images), Some(_audio)) = (image_assets, audio_assets) {
+        println!("All assets loaded!");
+    } else {
+        println!("Waiting for assets to load...");
+    }
+}
+```
+
+```rust With Game Integration
+use bevy::prelude::*;
+use phichain_assets::{setup_assets, AssetsPlugin, ImageAssets};
+use phichain_game::GamePlugin;
+use phichain_chart::note::{Note, NoteKind};
+
+fn main() {
+    setup_assets();
+    
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .add_plugins(AssetsPlugin)
+        .add_plugins(GamePlugin)
+        .add_systems(Startup, setup_game)
+        .run();
+}
+
+fn setup_game(
+    mut commands: Commands,
+    image_assets: Res<ImageAssets>,
+) {
+    commands.spawn(Camera2d);
+    
+    // Spawn notes with appropriate sprites
+    spawn_note_with_sprite(
+        &mut commands,
+        &image_assets,
+        NoteKind::Tap,
+        Vec3::new(0.0, 0.0, 0.0),
+    );
+}
+
+fn spawn_note_with_sprite(
+    commands: &mut Commands,
+    assets: &ImageAssets,
+    kind: NoteKind,
+    position: Vec3,
+) {
+    let image = match kind {
+        NoteKind::Tap => assets.tap.clone(),
+        NoteKind::Drag => assets.drag.clone(),
+        NoteKind::Hold { .. } => assets.hold.clone(),
+        NoteKind::Flick => assets.flick.clone(),
+    };
+    
+    commands.spawn((
+        Sprite::from_image(image),
+        Transform::from_translation(position),
+    ));
+}
+```
+</CodeGroup>
+
+## Egui Integration
+
+When using the `egui` feature, assets are automatically loaded into egui contexts:
+
+```toml
+[dependencies]
+phichain-assets = { version = "1.0.0-beta.5", features = ["egui"] }
+bevy_egui = "0.35.1"
+```
+
+```rust
+use bevy::prelude::*;
+use bevy_egui::{EguiContexts, EguiPlugin};
+use phichain_assets::{setup_assets, AssetsPlugin, ImageAssets};
+
+fn main() {
+    setup_assets();
+    
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .add_plugins(EguiPlugin)
+        .add_plugins(AssetsPlugin)
+        .add_systems(Update, show_assets_in_egui)
+        .run();
+}
+
+fn show_assets_in_egui(
+    mut contexts: EguiContexts,
+    image_assets: Res<ImageAssets>,
+) {
+    egui::Window::new("Assets").show(contexts.ctx_mut(), |ui| {
+        ui.label("Note sprites loaded");
+        // Assets are automatically available in egui
+    });
+}
+```
+
+## Asset Loading States
+
+Assets are loaded asynchronously. Check if assets are ready:
+
+```rust
+use bevy::prelude::*;
+use phichain_assets::{ImageAssets, AudioAssets};
+
+fn check_assets_loaded(
+    image_assets: Option<Res<ImageAssets>>,
+    audio_assets: Option<Res<AudioAssets>>,
+) {
+    match (image_assets, audio_assets) {
+        (Some(_), Some(_)) => {
+            println!("All assets loaded and ready!");
+        }
+        (None, _) => {
+            println!("Waiting for image assets...");
+        }
+        (_, None) => {
+            println!("Waiting for audio assets...");
+        }
+    }
+}
+```
+
+## Custom Assets
+
+Extend the asset system with custom resources:
+
+```rust
+use bevy::prelude::*;
+use bevy_asset_loader::prelude::*;
+
+#[derive(AssetCollection, Resource)]
+pub struct CustomAssets {
+    #[asset(path = "textures/background.png")]
+    pub background: Handle<Image>,
+    
+    #[asset(path = "fonts/custom.ttf")]
+    pub font: Handle<Font>,
+}
+
+fn main() {
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .init_collection::<CustomAssets>()
+        .run();
+}
+```
+
+## Troubleshooting
+
+<Accordion title="Assets Not Loading">
+  1. Ensure `setup_assets()` is called before creating the App
+  2. Verify the `assets/` directory exists in the correct location
+  3. Check file names match exactly (case-sensitive)
+  4. Verify image formats are supported (PNG recommended)
+  5. Check console for asset loading errors
+</Accordion>
+
+<Accordion title="Custom Asset Root">
+  Set the `PHICHAIN_ASSET_ROOT` environment variable:
+  
+  ```rust
+  use std::env;
+  
+  // Set before calling setup_assets()
+  env::set_var("PHICHAIN_ASSET_ROOT", "/custom/path");
+  phichain_assets::setup_assets();
+  ```
+</Accordion>
+
+## See Also
+
+- [phichain-game](/api/phichain-game) - Game engine using these assets
+- [Bevy Asset System](https://bevyengine.org/learn/book/assets/) - Bevy asset documentation
+- [bevy_asset_loader](https://github.com/NiklasEi/bevy_asset_loader) - Asset loader library

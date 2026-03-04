@@ -1,0 +1,165 @@
+---
+title: Project
+description: Project types and structure for Phichain charts
+---
+
+## Overview
+
+The Project system manages Phichain chart projects, including metadata and file organization. A project consists of a directory containing chart data, music files, illustrations, and metadata.
+
+## Types
+
+### Project
+
+The main project type that represents an opened chart project.
+
+<ResponseField name="path" type="ProjectPath" required>
+  The path to the project directory
+</ResponseField>
+
+<ResponseField name="meta" type="ProjectMeta" required>
+  Project metadata including composer, charter, and song information
+</ResponseField>
+
+<ResponseField name="id" type="Uuid" required>
+  A unique identifier for this project session, generated when the project is opened
+</ResponseField>
+
+### ProjectMeta
+
+Metadata about the chart and song.
+
+<ResponseField name="composer" type="String" required>
+  The music composer's name
+</ResponseField>
+
+<ResponseField name="charter" type="String" required>
+  The chart creator's name
+</ResponseField>
+
+<ResponseField name="illustrator" type="String" required>
+  The illustration artist's name
+</ResponseField>
+
+<ResponseField name="name" type="String" required>
+  The song/chart name
+</ResponseField>
+
+<ResponseField name="level" type="String" required>
+  The difficulty level (e.g., "EZ", "HD", "IN", "AT")
+</ResponseField>
+
+### ProjectPath
+
+A wrapper around the project directory path.
+
+<ResponseField name="0" type="PathBuf" required>
+  The root directory path of the project
+</ResponseField>
+
+## Project Structure
+
+A valid Phichain project must have the following structure:
+
+```
+project-folder/
+├── chart.json          # Chart data (required)
+├── meta.json           # Project metadata (required)
+├── music.[ext]         # Audio file (required, .wav/.mp3/.ogg/.flac)
+└── illustration.[ext]  # Cover image (optional, .png/.jpg/.jpeg)
+```
+
+## Opening Projects
+
+<CodeGroup>
+```rust Rust
+use phichain_chart::project::Project;
+use std::path::PathBuf;
+
+// Open a project from a directory
+let project = Project::open(PathBuf::from("./my-chart"))?;
+
+println!("Chart: {}", project.meta.name);
+println!("Composer: {}", project.meta.composer);
+println!("Charter: {}", project.meta.charter);
+```
+
+```rust Error Handling
+use phichain_chart::project::{Project, OpenProjectError};
+use std::path::PathBuf;
+
+match Project::open(PathBuf::from("./my-chart")) {
+    Ok(project) => {
+        println!("Loaded: {}", project.meta.name);
+    },
+    Err(OpenProjectError::MissingFile(file)) => {
+        eprintln!("Missing required file: {}", file);
+    },
+    Err(OpenProjectError::CannotOpenMeta(err)) => {
+        eprintln!("Cannot open meta.json: {}", err);
+    },
+    Err(OpenProjectError::InvalidMeta(err)) => {
+        eprintln!("Invalid meta.json: {}", err);
+    },
+}
+```
+</CodeGroup>
+
+## Working with Project Paths
+
+The `ProjectPath` type provides helper methods to access project files:
+
+```rust
+let project = Project::open(PathBuf::from("./my-chart"))?;
+
+// Get standard file paths
+let chart_path = project.path.chart_path();           // ./my-chart/chart.json
+let meta_path = project.path.meta_path();             // ./my-chart/meta.json
+let music_path = project.path.music_path();           // ./my-chart/music.mp3 (if exists)
+let illustration_path = project.path.illustration_path(); // ./my-chart/illustration.png (if exists)
+
+// Get custom file paths
+let custom = project.path.sub_path("assets/background.png");
+```
+
+## JSON Serialization
+
+### meta.json Format
+
+```json
+{
+  "name": "Example Song",
+  "composer": "Artist Name",
+  "charter": "Charter Name",
+  "illustrator": "Illustrator Name",
+  "level": "HD"
+}
+```
+
+## Error Handling
+
+### OpenProjectError
+
+Errors that can occur when opening a project:
+
+<Expandable title="MissingFile">
+  A required file is missing from the project directory. The error contains the name of the missing file:
+  - `chart.json` - The chart data file
+  - `meta.json` - The metadata file
+  - `music.[wav|mp3|ogg|flac]` - An audio file with a supported extension
+</Expandable>
+
+<Expandable title="CannotOpenMeta">
+  The `meta.json` file exists but cannot be opened due to an I/O error.
+</Expandable>
+
+<Expandable title="InvalidMeta">
+  The `meta.json` file is not valid JSON or doesn't match the expected schema.
+</Expandable>
+
+## Notes
+
+- The `id` field is generated randomly each time a project is opened and is used to distinguish different sessions of the same project
+- Music files can have any of the following extensions: `.wav`, `.mp3`, `.ogg`, `.flac`
+- Illustration files can have any of the following extensions: `.png`, `.jpg`, `.jpeg`
+- The illustration file is optional; all other files are required

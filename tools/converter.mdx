@@ -1,0 +1,161 @@
+---
+title: Phichain Converter
+description: Convert Phigros charts between different formats using phichain-converter
+---
+
+The `phichain-converter` is a command-line tool that converts Phigros charts between different formats. It supports Official, Phichain, RPE, and Primitive chart formats.
+
+## Installation
+
+The converter is included in the Phichain toolchain. Make sure you have Rust installed, then build the project:
+
+```bash
+cargo build --release -p phichain-converter
+```
+
+The binary will be available at `target/release/phichain-converter`.
+
+## Usage
+
+### Basic Syntax
+
+```bash
+phichain-converter --input <FORMAT> --output <FORMAT> <PATH>
+```
+
+### Arguments
+
+<ParamField path="--input" type="string" required>
+  The input chart format. Available formats:
+  - `official` - Official Phigros format
+  - `phichain` - Phichain native format
+  - `rpe` - Re:PhiEdit format
+  - `primitive` - Primitive chart format
+</ParamField>
+
+<ParamField path="--output" type="string" required>
+  The output chart format. Same format options as input.
+</ParamField>
+
+<ParamField path="path" type="string" required>
+  The path to the input chart file. Must be a file, not a directory.
+</ParamField>
+
+## Supported Formats
+
+| Format | Description | Extension |
+|--------|-------------|----------|
+| `official` | Official Phigros chart format | `.json` |
+| `phichain` | Phichain native format with compiler features | `.json` |
+| `rpe` | Re:PhiEdit format | `.json` |
+| `primitive` | Low-level primitive representation | `.json` |
+
+## Examples
+
+### Convert Official to Phichain
+
+```bash
+phichain-converter --input official --output phichain chart.json
+```
+
+This creates `chart.phichain.json` in the same directory.
+
+### Convert RPE to Official
+
+```bash
+phichain-converter --input rpe --output official my-chart.json
+```
+
+Output: `my-chart.official.json`
+
+### Convert to Primitive Format
+
+```bash
+phichain-converter --input phichain --output primitive advanced.json
+```
+
+The primitive format is useful for debugging or analyzing chart structure.
+
+## Output
+
+The converter will:
+1. Convert the chart to an intermediate primitive representation
+2. Convert the primitive chart to the target format
+3. Save the output with the format name appended before the extension
+
+### Example Output
+
+```bash
+$ phichain-converter --input official --output phichain my-chart.json
+Converting chart into primitive chart...
+Converting chart into `phichain` chart...
+```
+
+The converted chart is saved as `my-chart.phichain.json`.
+
+## Batch Conversion
+
+You can convert multiple charts using shell scripting:
+
+<CodeGroup>
+
+```bash Bash
+# Convert all official charts to phichain format
+for file in charts/*.json; do
+  phichain-converter --input official --output phichain "$file"
+done
+```
+
+```bash PowerShell
+# PowerShell batch conversion
+Get-ChildItem charts/*.json | ForEach-Object {
+  phichain-converter --input official --output phichain $_.FullName
+}
+```
+
+</CodeGroup>
+
+## Error Handling
+
+The converter will exit with an error message if:
+
+- The input file doesn't exist
+- The path points to a directory instead of a file
+- The input file contains invalid JSON or chart data
+- The conversion between formats fails
+
+### Common Errors
+
+```bash
+# File not found
+Error: No such file: chart.json
+
+# Directory provided instead of file
+Error: Expected a file, got a directory: charts/
+```
+
+## Conversion Process
+
+<Note>
+  All conversions go through the **primitive format** as an intermediate representation. This ensures consistent behavior and makes it easy to add new formats.
+</Note>
+
+The conversion pipeline:
+
+1. **Parse** - Read and deserialize the input chart
+2. **To Primitive** - Convert to primitive representation
+3. **From Primitive** - Convert to target format
+4. **Serialize** - Write output file
+
+## Tips
+
+- Always keep backups of your original charts before converting
+- The primitive format is useful for debugging chart issues
+- Some format-specific features may be lost during conversion
+- Output files are named with the format appended (e.g., `chart.phichain.json`)
+
+## See Also
+
+- [Chart Formats](/formats/overview) - Detailed format specifications
+- [Phichain Renderer](/tools/renderer) - Render charts to video
+- [Project API](/api/components/project) - Phichain project structure

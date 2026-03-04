@@ -1,0 +1,329 @@
+---
+title: Architecture
+description: Understanding Phichain's codebase structure, workspace organization, and design decisions
+---
+
+Phichain is built as a Rust workspace with multiple crates that work together to provide a complete charting toolchain.
+
+## Workspace Structure
+
+The project is organized as a Cargo workspace with 7 member crates:
+
+```
+phichain/
+├── phichain-assets/      # Asset management and loading
+├── phichain-chart/       # Core chart data structures
+├── phichain-compiler/    # Chart compilation pipeline
+├── phichain-converter/   # Format conversion CLI
+├── phichain-editor/      # Main editor application
+├── phichain-game/        # Game engine and playback
+└── phichain-renderer/    # Video rendering CLI
+```
+
+<Note>
+  The workspace uses Cargo resolver version 2 for better dependency resolution.
+</Note>
+
+## Core Crates
+
+### phichain-chart
+
+**Type**: Library  
+**Purpose**: Core chart data structures and serialization
+
+This is the foundation crate that defines the chart format and data structures used throughout Phichain.
+
+**Key modules**:
+- `beat` - Beat/timing calculations
+- `bpm_list` - BPM change management
+- `curve_note_track` - Curved note path tracking
+- `easing` - Easing functions for animations
+- `event` - Chart events (timing, speed changes)
+- `format` - Chart format definitions
+- `line` - Judgment line data structures
+- `note` - Note types and properties
+- `project` - Project metadata
+- `serialization` - JSON serialization/deserialization
+
+**Dependencies**:
+- `bevy` (minimal, core types only)
+- `serde` - Serialization
+- `num` - Numeric types
+- `simple-easing` - Easing functions
+
+<Accordion title="Feature: bevy">
+  Optional feature that enables Bevy sprite integration for rendering.
+</Accordion>
+
+### phichain-compiler
+
+**Type**: Library  
+**Purpose**: Compile high-level charts into primitive/playable format
+
+The compiler transforms the human-editable chart format into an optimized format for gameplay.
+
+**Key functions**:
+- `compile()` - Main compilation entry point
+- `merge_children_line()` - Flatten line hierarchies
+- `evaluate_curve_note_tracks()` - Pre-calculate curved note paths
+
+**Dependencies**:
+- `phichain-chart` - Chart data structures
+- `nalgebra` - Linear algebra for transformations
+
+### phichain-assets
+
+**Type**: Library  
+**Purpose**: Asset management and Bevy resource loading
+
+Handles loading and managing game assets (images, audio, fonts) using Bevy's asset system.
+
+**Key resources**:
+- `ImageAssets` - Note sprites, UI elements
+- `AudioAssets` - Hit sounds, UI sounds
+- Font assets
+
+**Dependencies**:
+- `bevy` (0.16.1 with selected features)
+- `bevy_kira_audio` - Audio playback
+- `bevy_asset_loader` - Simplified asset loading
+- `bevy_egui` (optional) - Egui integration
+
+<Accordion title="Feature: egui">
+  Enables bevy_egui integration for editor UI.
+</Accordion>
+
+### phichain-game
+
+**Type**: Library  
+**Purpose**: Core game engine and chart playback
+
+Implements the actual gameplay mechanics, rendering, and physics.
+
+**Key systems**:
+- `CoreGamePlugin` - Main game loop
+- `LinePlugin` - Judgment line rendering
+- `HighlightPlugin` - Note highlight effects
+- `HitEffectPlugin` - Hit particle effects
+- `ScorePlugin` - Score calculation
+- `IllustrationPlugin` - Background/illustration
+- `CurveNoteTrackPlugin` - Curved note rendering
+- `NonblockingLoaderPlugin` - Async chart loading
+
+**Dependencies**:
+- `phichain-chart` - Chart data
+- `phichain-assets` - Asset loading
+- `bevy` (0.16.1)
+- `bevy_prototype_lyon` - Vector graphics rendering
+- `bevy_kira_audio` - Audio
+
+## Application Crates
+
+### phichain-editor (phichain)
+
+**Type**: Binary  
+**Purpose**: Main chart editor application
+
+The primary application for creating and editing charts with a full-featured GUI.
+
+**Key features**:
+- Egui-based editor interface
+- Real-time preview
+- Undo/redo system
+- Multi-language support (i18n)
+- Project management
+- Chart migration/compatibility
+
+**Dependencies**:
+- All phichain-* libraries
+- `egui` + `bevy_egui` - UI framework
+- `egui_dock` - Docking panels
+- `rust-i18n` - Internationalization
+- `rfd` - File dialogs
+- `undo` - Undo/redo system
+
+<Note>
+  This crate is named `phichain` in Cargo.toml but lives in the `phichain-editor/` directory.
+</Note>
+
+### phichain-converter
+
+**Type**: Binary  
+**Purpose**: Command-line chart format converter
+
+Converts charts between different formats (e.g., Re:PhiEdit, Official format).
+
+**Dependencies**:
+- `phichain-chart` - Chart data structures
+- `phichain-compiler` - Compilation
+- `clap` - CLI argument parsing
+- `serde_json` - JSON I/O
+
+**Usage**:
+```bash
+phichain-converter --input chart.json --output output.pec
+```
+
+### phichain-renderer
+
+**Type**: Binary  
+**Purpose**: Video renderer for charts
+
+Renders charts to video files for sharing and previewing.
+
+**Dependencies**:
+- `phichain-chart` - Chart data
+- `phichain-game` - Rendering engine
+- `phichain-assets` - Assets
+- `clap` - CLI parsing
+- `image` - Image encoding
+- `crossbeam-channel` - Frame pipeline
+
+## Dependency Graph
+
+```mermaid
+graph TD
+    A[phichain-chart] --> B[phichain-compiler]
+    A --> C[phichain-assets]
+    A --> D[phichain-game]
+    
+    C --> D
+    
+    A --> E[phichain-editor]
+    B --> E
+    C --> E
+    D --> E
+    
+    A --> F[phichain-converter]
+    B --> F
+    
+    A --> G[phichain-renderer]
+    C --> G
+    D --> G
+    
+    style A fill:#f9f,stroke:#333
+    style B fill:#bbf,stroke:#333
+    style C fill:#bbf,stroke:#333
+    style D fill:#bbf,stroke:#333
+    style E fill:#bfb,stroke:#333
+    style F fill:#bfb,stroke:#333
+    style G fill:#bfb,stroke:#333
+```
+
+<Note>
+  `phichain-chart` is the foundation library that all other crates depend on.
+</Note>
+
+## Technology Stack
+
+### Bevy Game Engine (0.16.1)
+
+Phichain is built on top of Bevy, a data-driven game engine using the Entity Component System (ECS) pattern.
+
+**Selected Bevy features**:
+- Core: `bevy_asset`, `bevy_render`, `bevy_sprite`, `bevy_ui`
+- Window: `bevy_window`, `bevy_winit`
+- Graphics: `bevy_core_pipeline`, `bevy_gizmos`, `bevy_pbr`
+- Interaction: `bevy_picking` with backends
+- Platform: `x11` (Linux), `webgl2` support
+
+<Warning>
+  Bevy features are carefully selected to minimize compile times while maintaining functionality.
+</Warning>
+
+### UI Framework
+
+The editor uses **egui** (0.31.1) with:
+- `bevy_egui` - Bevy integration
+- `egui_dock` - Docking panel system
+- `egui_extras` - Additional widgets
+- `egui-phosphor` - Icon library
+- `egui-toast` - Notification system
+
+### Audio
+
+**bevy_kira_audio** (0.23.0) with support for:
+- MP3
+- OGG
+- FLAC
+- WAV
+
+### Vector Graphics
+
+**bevy_prototype_lyon** - Used for rendering judgment lines and curved paths
+
+<Note>
+  Currently using a Git branch for Bevy 0.16 compatibility until official release.
+</Note>
+
+## Build Configuration
+
+### Profile Optimization
+
+```toml
+[profile.dev]
+opt-level = 1  # Minimal optimization for project code
+
+[profile.dev.package."*"]
+opt-level = 3  # Full optimization for dependencies
+```
+
+This configuration provides:
+- Fast compilation of project code
+- Good runtime performance from optimized dependencies
+- Reasonable debug experience
+
+### Release Profile
+
+```toml
+[profile.release]
+lto = true           # Link-time optimization
+opt-level = 3        # Maximum optimization
+codegen-units = 1    # Better optimization, slower compile
+incremental = false  # No incremental compilation
+debug = false        # No debug symbols
+```
+
+## Design Decisions
+
+<AccordionGroup>
+  <Accordion title="Why Rust and Bevy?">
+    - **Performance**: Native performance for real-time chart editing and playback
+    - **Safety**: Rust's type system prevents common bugs
+    - **ECS**: Bevy's ECS makes it easy to manage complex game state
+    - **Cross-platform**: Works on Windows, macOS, and Linux
+  </Accordion>
+
+  <Accordion title="Why separate compiler crate?">
+    The compiler is separate to:
+    - Enable offline chart compilation
+    - Allow integration into other tools
+    - Keep chart format and compiled format concerns separated
+  </Accordion>
+
+  <Accordion title="Why workspace structure?">
+    - **Modularity**: Clear separation of concerns
+    - **Reusability**: Library crates can be used independently
+    - **Build efficiency**: Shared dependencies across crates
+    - **Testing**: Each crate can be tested in isolation
+  </Accordion>
+
+  <Accordion title="Chart format design">
+    The chart format prioritizes:
+    - **Human readability**: JSON-based, easy to understand
+    - **Expressiveness**: Support for complex timing and animations
+    - **Compatibility**: Migration system for format evolution
+    - **Performance**: Compiled to optimized format for gameplay
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Building" icon="hammer" href="/development/building">
+    Build Phichain from source
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="/development/contributing">
+    Start contributing to the project
+  </Card>
+</CardGroup>

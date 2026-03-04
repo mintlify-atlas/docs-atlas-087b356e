@@ -1,0 +1,441 @@
+---
+title: Primitive Format
+description: The internal chart representation used for conversions and processing
+---
+
+The Primitive format is Phichain's internal, normalized representation of chart data. It serves as the common intermediate format for all conversions between different chart formats.
+
+## Purpose
+
+The Primitive format exists to:
+
+1. **Simplify conversions**: Instead of writing converters between every format pair (N² converters), all formats convert to/from Primitive (N converters)
+2. **Normalize data**: Provides a consistent structure for the compiler and renderer
+3. **Reduce complexity**: Strips away format-specific quirks to a core representation
+
+<Info>
+  The Primitive format is primarily used internally by Phichain's compiler and renderer. You typically won't edit it directly, but understanding it helps when working with the conversion system.
+</Info>
+
+## File Structure
+
+```json
+{
+  "format": 1,
+  "offset": 0.0,
+  "bpm_list": [
+    {
+      "beat": [0, 0, 1],
+      "bpm": 120.0
+    }
+  ],
+  "lines": [
+    {
+      "notes": [],
+      "events": []
+    }
+  ]
+}
+```
+
+### Top-Level Fields
+
+<ResponseField name="format" type="integer" required>
+  Format version (currently always `1`)
+</ResponseField>
+
+<ResponseField name="offset" type="float" required>
+  Audio offset in **milliseconds**
+</ResponseField>
+
+<ResponseField name="bpm_list" type="array" required>
+  List of BPM change points
+</ResponseField>
+
+<ResponseField name="lines" type="array" required>
+  Array of judge lines (flattened, no hierarchy)
+</ResponseField>
+
+## Key Differences from Other Formats
+
+### Compared to Phichain Native Format
+- **No child lines**: All lines are flattened to top-level
+- **No curve note tracks**: Converted to discrete notes
+- **No line metadata**: Stripped of editor-specific data
+- **Simplified events**: Events use a flat structure
+
+### Compared to Official Format
+- **Beat-based**: Uses beats instead of seconds
+- **Single BPM list**: Shared across all lines
+- **Unified structure**: Events use consistent format
+
+### Compared to RPE Format
+- **No event layers**: All events in a single array
+- **No metadata**: Song name, composer, etc. removed
+- **Direct values**: No bezier flag (easing encoded directly)
+
+## Line Structure
+
+Lines in Primitive format are simple:
+
+```json
+{
+  "notes": [
+    // Note objects
+  ],
+  "events": [
+    // Event objects
+  ]
+}
+```
+
+That's it - just notes and events. No children, no metadata, no extra features.
+
+## Notes
+
+Notes in Primitive format are identical to Phichain native format:
+
+<CodeGroup>
+```json Tap Note
+{
+  "kind": "tap",
+  "above": true,
+  "beat": [4, 0, 1],
+  "x": 100.0,
+  "speed": 1.0
+}
+```
+
+```json Hold Note
+{
+  "kind": {
+    "hold": {
+      "hold_beat": [2, 0, 1]
+    }
+  },
+  "above": true,
+  "beat": [4, 0, 1],
+  "x": 100.0,
+  "speed": 1.0
+}
+```
+
+```json Drag Note
+{
+  "kind": "drag",
+  "above": false,
+  "beat": [8, 0, 1],
+  "x": -50.0,
+  "speed": 1.0
+}
+```
+
+```json Flick Note
+{
+  "kind": "flick",
+  "above": true,
+  "beat": [12, 0, 1],
+  "x": 0.0,
+  "speed": 1.5
+}
+```
+</CodeGroup>
+
+See the [Phichain format notes documentation](/formats/phichain#notes) for detailed field descriptions.
+
+## Events
+
+Events in Primitive format use a simplified structure:
+
+```json
+{
+  "kind": "x",
+  "start_beat": [0, 0, 1],
+  "end_beat": [4, 0, 1],
+  "start": 0.0,
+  "end": 500.0,
+  "easing": "ease_out_cubic"
+}
+```
+
+### Event Fields
+
+<ParamField name="kind" type="string">
+  Event type: `"x"`, `"y"`, `"rotation"`, `"opacity"`, or `"speed"`
+</ParamField>
+
+<ParamField name="start_beat" type="array">
+  Start beat in `[beat, numerator, denominator]` format
+</ParamField>
+
+<ParamField name="end_beat" type="array">
+  End beat in `[beat, numerator, denominator]` format
+</ParamField>
+
+<ParamField name="start" type="float">
+  Starting value
+</ParamField>
+
+<ParamField name="end" type="float">
+  Ending value
+</ParamField>
+
+<ParamField name="easing" type="string">
+  Easing function name (e.g., `"linear"`, `"ease_out_cubic"`)
+</ParamField>
+
+### No Separate Constant/Transition
+
+Unlike Phichain native format, Primitive doesn't distinguish between constant and transition values. A constant value is represented as a transition where `start == end`:
+
+```json
+// Constant speed of 10.0
+{
+  "kind": "speed",
+  "start_beat": [0, 0, 1],
+  "end_beat": [8, 0, 1],
+  "start": 10.0,
+  "end": 10.0,
+  "easing": "linear"
+}
+```
+
+## Coordinate System
+
+### Positions (X/Y Events)
+- **X**: Pixels from canvas center (canvas width = 1920)
+- **Y**: Pixels from canvas center (canvas height = 1080)
+- Center of screen = (0, 0)
+- Example: `x: 960` is right edge, `x: -960` is left edge
+
+### Rotation
+- **Unit**: Degrees
+- **Direction**: Clockwise positive
+- Example: `rotation: 90` = 90° clockwise
+
+### Opacity
+- **Range**: 0 to 255
+- 0 = fully transparent, 255 = fully opaque
+
+### Speed
+- **Default**: 10.0 for normal speed
+- Higher = notes approach faster
+- Lower = notes approach slower
+
+## BPM List
+
+Identical to Phichain native format:
+
+```json
+"bpm_list": [
+  {
+    "beat": [0, 0, 1],
+    "bpm": 120.0
+  },
+  {
+    "beat": [16, 0, 1],
+    "bpm": 180.0
+  }
+]
+```
+
+Each entry:
+- `beat`: When the BPM change occurs
+- `bpm`: New tempo in beats per minute
+
+The BPM list is shared across all lines.
+
+## Complete Example
+
+```json
+{
+  "format": 1,
+  "offset": 0.0,
+  "bpm_list": [
+    {
+      "beat": [0, 0, 1],
+      "bpm": 120.0
+    }
+  ],
+  "lines": [
+    {
+      "notes": [
+        {
+          "kind": "tap",
+          "above": true,
+          "beat": [4, 0, 1],
+          "x": 0.0,
+          "speed": 1.0
+        },
+        {
+          "kind": {
+            "hold": {
+              "hold_beat": [2, 0, 1]
+            }
+          },
+          "above": true,
+          "beat": [8, 0, 1],
+          "x": 200.0,
+          "speed": 1.0
+        }
+      ],
+      "events": [
+        {
+          "kind": "x",
+          "start_beat": [0, 0, 1],
+          "end_beat": [16, 0, 1],
+          "start": -400.0,
+          "end": 400.0,
+          "easing": "ease_in_out_cubic"
+        },
+        {
+          "kind": "y",
+          "start_beat": [0, 0, 1],
+          "end_beat": [16, 0, 1],
+          "start": 0.0,
+          "end": 0.0,
+          "easing": "linear"
+        },
+        {
+          "kind": "rotation",
+          "start_beat": [0, 0, 1],
+          "end_beat": [16, 0, 1],
+          "start": 0.0,
+          "end": 360.0,
+          "easing": "linear"
+        },
+        {
+          "kind": "opacity",
+          "start_beat": [0, 0, 1],
+          "end_beat": [2, 0, 1],
+          "start": 0.0,
+          "end": 255.0,
+          "easing": "ease_out_quad"
+        },
+        {
+          "kind": "speed",
+          "start_beat": [0, 0, 1],
+          "end_beat": [16, 0, 1],
+          "start": 10.0,
+          "end": 10.0,
+          "easing": "linear"
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Conversion Flow
+
+```mermaid
+graph TB
+    A[Phichain Native] -->|Flatten children<br/>Expand curves| B[Primitive]
+    C[Official] -->|Convert time to beats<br/>Denormalize BPM| B
+    D[RPE] -->|Merge layers<br/>Strip metadata| B
+    B -->|Add hierarchy<br/>Add metadata| A
+    B -->|Normalize BPM<br/>Convert to time| C
+    B -->|Create layer<br/>Add metadata| D
+```
+
+### Format Trait
+
+All format types implement the `Format` trait:
+
+```rust
+pub trait Format: Serialize + DeserializeOwned {
+    fn into_primitive(self) -> anyhow::Result<PrimitiveChart>;
+    fn from_primitive(primitive: PrimitiveChart) -> anyhow::Result<Self>;
+}
+```
+
+This provides a consistent interface for conversion:
+
+```rust
+use phichain_chart::primitive::{Format, PrimitiveChart};
+use phichain_chart::format::official::OfficialChart;
+use phichain_chart::format::rpe::RpeChart;
+
+// Official -> Primitive -> RPE
+let official: OfficialChart = serde_json::from_str(&json)?;
+let primitive = official.into_primitive()?;
+let rpe = RpeChart::from_primitive(primitive)?;
+```
+
+## Usage in Phichain
+
+The Primitive format is used internally by:
+
+### Compiler
+The compiler takes Primitive format and processes it for the game:
+- Evaluates events at specific time points
+- Calculates note positions
+- Optimizes rendering data
+
+### Renderer
+The renderer uses Primitive format to:
+- Draw judge lines
+- Animate movements
+- Render notes
+
+### Converter
+The converter CLI uses Primitive as the intermediate format:
+```bash
+phichain-converter input.json output.json --from rpe --to official
+```
+Internally: RPE → Primitive → Official
+
+## When to Use Primitive Format
+
+<CardGroup cols={2}>
+  <Card title="Format Conversion" icon="arrow-right-arrow-left">
+    Converting between any two formats
+  </Card>
+  <Card title="Programmatic Processing" icon="code">
+    Analyzing or modifying charts programmatically
+  </Card>
+  <Card title="Rendering" icon="image">
+    Feeding charts to the renderer
+  </Card>
+  <Card title="Testing" icon="vial">
+    Testing chart data in a normalized form
+  </Card>
+</CardGroup>
+
+<Warning>
+  Don't use Primitive format for editing or long-term storage. It loses important metadata and features. Always keep the original format (Phichain, Official, or RPE) as your source of truth.
+</Warning>
+
+## Data Loss When Converting
+
+When converting to Primitive format, you lose:
+
+### From Phichain Native
+- Child line hierarchy (flattened to separate lines)
+- Curve note tracks (converted to discrete notes)
+- Line metadata and labels
+- Distinction between constant and transition events
+
+### From Official
+- Per-line BPM values (merged to single BPM list)
+- Time-based calculations (converted to beats)
+
+### From RPE
+- Metadata (song name, composer, charter, etc.)
+- Event layer structure (merged to single array)
+- Note size and visible time properties
+
+<Info>
+  Converting **to** Primitive loses data, but converting **from** Primitive is lossless for the core chart structure. The data loss happens when simplifying formats, not when exporting.
+</Info>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Format Conversion" icon="arrow-right-arrow-left" href="/guides/conversion">
+    Learn how to convert between formats
+  </Card>
+  <Card title="Compiler" icon="gear" href="/api/compiler">
+    Understand how charts are compiled
+  </Card>
+</CardGroup>

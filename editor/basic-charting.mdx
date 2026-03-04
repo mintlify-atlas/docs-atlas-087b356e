@@ -1,0 +1,286 @@
+---
+title: 'Basic Charting'
+description: 'Learn the fundamentals of creating charts in Phichain'
+---
+
+## Charting Workflow
+
+Creating a chart in Phichain follows this general workflow:
+
+1. Set up project metadata and BPM
+2. Create judgment lines
+3. Place notes on the timeline
+4. Add line events (movement, rotation)
+5. Preview and refine
+6. Export to playable format
+
+## Creating Notes
+
+### Note Placement Basics
+
+Notes are placed on the timeline using keyboard hotkeys. The note will be created at:
+- The **cursor position** (determines beat and lane)
+- On the **currently selected line**
+- Snapped to the **beat grid** (if enabled)
+
+### Note Type Hotkeys
+
+<CardGroup cols={2}>
+  <Card title="Tap Note" icon="hand-pointer">
+    Press **Q** to place a tap note at the cursor
+  </Card>
+  
+  <Card title="Drag Note" icon="grip-lines">
+    Press **W** to place a drag note at the cursor
+  </Card>
+  
+  <Card title="Flick Note" icon="hand">
+    Press **E** to place a flick note at the cursor
+  </Card>
+  
+  <Card title="Hold Note" icon="grip-vertical">
+    Press **R** to start placing a hold note
+  </Card>
+</CardGroup>
+
+### Placing Hold Notes
+
+Hold notes require a two-step process:
+
+1. Press `R` at the **start position** to create a pending hold note
+2. Move your cursor to the **end position**
+3. Press `R` again to confirm the hold note
+4. Press `Esc` to cancel a pending hold note
+
+<Note>
+  The pending hold note will follow your cursor and update its length in real-time.
+</Note>
+
+### Lane Placement
+
+Notes snap to lanes based on the **Lane count** setting in Timeline Settings:
+- With 4 lanes: notes snap to positions -1.5, -0.5, 0.5, 1.5
+- With 8 lanes: notes snap to positions -1.75, -1.25, ..., 1.25, 1.75
+- Custom lane counts are supported
+
+The note will automatically snap to the **nearest lane** to your cursor position.
+
+### Beat Snapping
+
+When beat snapping is enabled:
+- Notes snap to the beat grid based on **Density** setting
+- Density of 4 = snap to quarter notes
+- Density of 8 = snap to eighth notes
+- Density of 16 = snap to sixteenth notes
+
+<Tip>
+  Disable beat snapping in Timeline Settings for precise manual placement.
+</Tip>
+
+## Moving Notes
+
+### Arrow Key Movement
+
+Move selected notes using the arrow keys:
+
+- **Up Arrow** - Move forward in time by one snap increment
+- **Down Arrow** - Move backward in time by one snap increment  
+- **Left Arrow** - Move left by one lane
+- **Right Arrow** - Move right by one lane
+
+<Note>
+  Movement respects the current beat snap and lane settings. All selected notes move together as a group.
+</Note>
+
+### Multi-note Movement
+
+When multiple notes are selected:
+- All notes move by the **same delta**
+- Relative positions are preserved
+- Movement is constrained to prevent invalid positions
+
+## Selecting Notes
+
+### Single Selection
+
+Click a note on the timeline to select it. The selected note will be highlighted.
+
+### Multi-selection
+
+<Accordion title="Selection Methods">
+  **Drag Selection:**
+  - Click and drag on the timeline to create a selection box
+  - All notes within the box will be selected
+  
+  **Additive Selection:**
+  - Hold `Ctrl` and click notes to add them to the selection
+  - Hold `Ctrl` and drag to add a box selection
+  
+  **Clear Selection:**
+  - Press `Esc` to deselect all
+  - Click empty space on the timeline
+</Accordion>
+
+### Selection Indicators
+
+- Selected notes show a distinct highlight color
+- The Inspector panel shows properties of selected items
+- Status bar displays the count of selected notes
+
+## Adjusting Lines
+
+### Selecting a Line
+
+Before placing notes, select which line to work on:
+
+**Methods:**
+- Click the line in the **Line List** panel
+- Use number hotkeys: `Ctrl+1` to `Ctrl+9` for lines 1-9
+- Use `Ctrl+Up/Down` to cycle through lines
+
+The selected line is highlighted in the Line List panel.
+
+### Creating Lines
+
+Add new judgment lines to your chart:
+
+1. Press `Ctrl+Shift+N` or use the Line List panel
+2. A new line is created and automatically selected
+3. The line appears in both the Line List and Timeline
+
+### Line Properties
+
+Each line has properties you can edit:
+- **Name** - Identifier for the line
+- **Position** - X/Y coordinates on screen
+- **Rotation** - Angle in degrees
+- **Alpha** - Opacity (0-1)
+
+These properties are controlled by **events** which define how they change over time.
+
+## Editing Note Properties
+
+Select a note and use the **Inspector** panel to edit:
+
+### Basic Properties
+
+- **Beat** - Exact beat position (decimal supported)
+- **X** - Horizontal position relative to line
+- **Above** - Whether note appears above or below the line
+- **Size** - Note size multiplier
+
+### Type-specific Properties
+
+**Hold Notes:**
+- **Hold Beat** - Duration of the hold in beats
+
+**All Notes:**
+- You can change the note type by modifying the `Kind` field
+
+<Warning>
+  Changing beat positions manually can break beat snapping. Use arrow keys for snapped movement.
+</Warning>
+
+## Deleting Notes
+
+Remove notes from your chart:
+
+1. Select the note(s) you want to delete
+2. Press `Backspace` or `Delete`
+3. The action is added to the undo history
+
+<Tip>
+  You can delete multiple notes at once by selecting them all first.
+</Tip>
+
+## Copy and Paste
+
+### Copying Notes
+
+1. Select the notes you want to copy
+2. Press `Ctrl+C` to copy
+3. The notes are stored in the editor clipboard
+
+### Cutting Notes
+
+1. Select the notes you want to cut
+2. Press `Ctrl+X` to cut
+3. Notes are copied to clipboard and removed from the chart
+
+### Pasting Notes
+
+1. Position your cursor where you want to paste
+2. Press `Ctrl+V` to paste
+3. Notes are pasted with the same **relative positions**
+4. The earliest note in the clipboard aligns to the cursor position
+
+<Note>
+  Pasted notes appear on the timeline under your cursor, or on the currently selected line if the cursor is not over a timeline.
+</Note>
+
+## Undo and Redo
+
+Phichain has full undo/redo support:
+
+- `Ctrl+Z` - Undo the last action
+- `Ctrl+Shift+Z` - Redo
+
+Actions that support undo:
+- Creating notes
+- Deleting notes
+- Moving notes
+- Editing properties
+- Creating/deleting lines
+- Creating/editing events
+
+The status bar shows `*` when there are unsaved changes.
+
+## Working with the Timeline
+
+### Timeline Controls
+
+- **Mouse wheel** - Scroll through time
+- **Click and drag** - Pan the timeline
+- **Timeline Settings** - Adjust zoom and density
+
+### Beat Grid
+
+The timeline displays:
+- **Primary beat lines** - Whole beats (labeled with beat number)
+- **Secondary beat lines** - Subdivisions based on density
+- **BPM changes** - Labeled when tempo changes
+
+### Time Indicator
+
+The white horizontal line shows:
+- Current playback position
+- Where notes will be judged in the game view
+- Reference point for timeline navigation
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Start Simple">
+    Begin with basic tap notes to establish the rhythm before adding complex patterns.
+  </Accordion>
+  
+  <Accordion title="Use the Grid">
+    Keep beat snapping enabled for cleaner timing. Only disable for special effects.
+  </Accordion>
+  
+  <Accordion title="Preview Frequently">
+    Use the Game panel to preview your chart often. What looks good in the timeline may play differently.
+  </Accordion>
+  
+  <Accordion title="Organize Lines">
+    Name your lines descriptively (e.g., "Main", "Bass", "Vocal") to stay organized.
+  </Accordion>
+  
+  <Accordion title="Save Regularly">
+    Use `Ctrl+S` frequently, even with autosave enabled.
+  </Accordion>
+</AccordionGroup>
+
+<Card title="Next Steps" icon="arrow-right" href="/editor/advanced-features">
+  Learn about advanced charting techniques and features
+</Card>

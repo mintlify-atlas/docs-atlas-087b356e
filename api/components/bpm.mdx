@@ -1,0 +1,302 @@
+---
+title: BPM Management
+description: BPM system and beat-time conversion in Phichain
+---
+
+## Overview
+
+The BPM system manages tempo changes in charts and provides conversion between beats and real time. Phichain supports multiple BPM changes throughout a chart.
+
+## Types
+
+### BpmList
+
+A list of BPM change points with automatic time calculation.
+
+<ResponseField name="0" type="Vec<BpmPoint>" required>
+  Vector of BPM points, sorted by beat position
+</ResponseField>
+
+### BpmPoint
+
+A single BPM change at a specific beat.
+
+<ResponseField name="beat" type="Beat" required>
+  The beat position where this BPM takes effect
+</ResponseField>
+
+<ResponseField name="bpm" type="f32" required>
+  The tempo in beats per minute
+</ResponseField>
+
+<ResponseField name="time" type="f32">
+  Computed timestamp in seconds (automatically calculated, not serialized)
+</ResponseField>
+
+## Creating BPM Lists
+
+<CodeGroup>
+```rust Single BPM
+use phichain_chart::bpm_list::{BpmList, BpmPoint};
+use phichain_chart::beat::Beat;
+
+// Simple single-BPM chart at 120 BPM
+let bpm_list = BpmList::single(120.0);
+
+// Equivalent to:
+let bpm_list = BpmList::new(vec![
+    BpmPoint::new(Beat::ZERO, 120.0),
+]);
+
+// Or using default (also 120 BPM):
+let bpm_list = BpmList::default();
+```
+
+```rust Multiple BPM Changes
+use phichain_chart::bpm_list::{BpmList, BpmPoint};
+use phichain_chart::beat::Beat;
+
+// Chart with tempo changes
+let bpm_list = BpmList::new(vec![
+    BpmPoint::new(Beat::ZERO, 120.0),      // Start at 120 BPM
+    BpmPoint::new(Beat::from(4.0), 240.0), // Speed up at beat 4
+    BpmPoint::new(Beat::from(8.0), 90.0),  // Slow down at beat 8
+]);
+
+// Times are automatically computed when created
+```
+
+```rust Dynamic BPM Changes
+use phichain_chart::bpm_list::{BpmList, BpmPoint};
+use phichain_chart::beat::Beat;
+
+let mut bpm_list = BpmList::single(140.0);
+
+// Add BPM changes dynamically
+bpm_list.insert(BpmPoint::new(Beat::from(8.0), 180.0));
+bpm_list.insert(BpmPoint::new(Beat::from(16.0), 120.0));
+
+// Points are automatically sorted and times recomputed
+```
+</CodeGroup>
+
+## Beat-Time Conversion
+
+<CodeGroup>
+```rust Beat to Time
+use phichain_chart::bpm_list::{BpmList, BpmPoint};
+use phichain_chart::beat::Beat;
+
+let bpm_list = BpmList::new(vec![
+    BpmPoint::new(Beat::ZERO, 120.0),
+    BpmPoint::new(Beat::from(4.0), 240.0),
+]);
+
+// Convert beats to seconds
+let time_0 = bpm_list.time_at(Beat::ZERO);     // 0.0s
+let time_1 = bpm_list.time_at(Beat::ONE);      // 0.5s (60s/120bpm)
+let time_2 = bpm_list.time_at(Beat::from(2.0)); // 1.0s
+let time_4 = bpm_list.time_at(Beat::from(4.0)); // 2.0s
+let time_5 = bpm_list.time_at(Beat::from(5.0)); // 2.25s (at 240 BPM)
+let time_8 = bpm_list.time_at(Beat::from(8.0)); // 3.0s
+```
+
+```rust Time to Beat
+use phichain_chart::bpm_list::{BpmList, BpmPoint};
+use phichain_chart::beat::Beat;
+
+let bpm_list = BpmList::new(vec![
+    BpmPoint::new(Beat::ZERO, 120.0),
+    BpmPoint::new(Beat::from(4.0), 240.0),
+]);
+
+// Convert seconds to beats
+let beat_at_0s = bpm_list.beat_at(0.0);    // Beat 0
+let beat_at_1s = bpm_list.beat_at(1.0);    // Beat 2
+let beat_at_2s = bpm_list.beat_at(2.0);    // Beat 4
+let beat_at_2_5s = bpm_list.beat_at(2.5);  // Beat 6 (at 240 BPM)
+
+// For performance-critical code, use beat_at_f32
+let beat_value = bpm_list.beat_at_f32(1.5); // returns f32 directly
+```
+</CodeGroup>
+
+## Beat Normalization
+
+Normalization converts beats from a variable-BPM chart to a constant-BPM timeline:
+
+<CodeGroup>
+```rust Normalize Beats
+use phichain_chart::bpm_list::{BpmList, BpmPoint};
+use phichain_chart::beat::{Beat, beat};
+
+let bpm_list = BpmList::new(vec![
+    BpmPoint::new(beat!(0), 120.0),
+    BpmPoint::new(beat!(4), 240.0),
+]);
+
+// Normalize to 120 BPM timeline
+let normalized_4 = bpm_list.normalize_beat(120.0, beat!(4));
+assert_eq!(normalized_4, beat!(4)); // same time, same beat at 120 BPM
+
+let normalized_8 = bpm_list.normalize_beat(120.0, beat!(8));
+assert_eq!(normalized_8, beat!(6)); // beat 8 at variable BPM = beat 6 at constant 120 BPM
+
+// Normalize to 60 BPM timeline
+let normalized = bpm_list.normalize_beat(60.0, beat!(4));
+assert_eq!(normalized, beat!(2)); // beat 4 at 120 BPM = beat 2 at 60 BPM
+```
+
+```rust Use Case: Exporting
+// When exporting to formats that don't support BPM changes,
+// normalize all beats to a single BPM
+
+fn normalize_chart(chart: &PhichainChart, target_bpm: f32) -> PhichainChart {
+    let mut normalized = chart.clone();
+    
+    for line in &mut normalized.lines {
+        // Normalize note timings
+        for note in &mut line.notes {
+            note.beat = chart.bpm_list.normalize_beat(target_bpm, note.beat);
+            if let Some(hold_beat) = note.hold_beat_mut() {
+                let end = note.beat + *hold_beat;
+                let normalized_end = chart.bpm_list.normalize_beat(target_bpm, end);
+                *hold_beat = normalized_end - note.beat;
+            }
+        }
+        
+        // Normalize event timings
+        for event in &mut line.events {
+            event.start_beat = chart.bpm_list.normalize_beat(target_bpm, event.start_beat);
+            event.end_beat = chart.bpm_list.normalize_beat(target_bpm, event.end_beat);
+        }
+    }
+    
+    // Set single BPM
+    normalized.bpm_list = BpmList::single(target_bpm);
+    normalized
+}
+```
+</CodeGroup>
+
+## How BPM Calculation Works
+
+The `BpmList` automatically computes timestamps when created or modified:
+
+```rust
+// Example: 120 BPM -> 240 BPM at beat 4
+BpmList::new(vec![
+    BpmPoint { beat: 0, bpm: 120.0 }, // time: 0.0s
+    BpmPoint { beat: 4, bpm: 240.0 }, // time: 2.0s (4 beats at 120 BPM)
+])
+
+// Calculation for beat 4:
+// - Duration from beat 0 to 4: 4 beats
+// - BPM during this period: 120
+// - Time = (4 beats) * (60 seconds / 120 BPM) = 2.0 seconds
+
+// After beat 4, the chart is at 240 BPM
+// Time for beat 5:
+// - Start: 2.0s (time at beat 4)
+// - Duration: 1 beat at 240 BPM
+// - Additional time = (1 beat) * (60s / 240 BPM) = 0.25s
+// - Total time = 2.0 + 0.25 = 2.25s
+```
+
+## JSON Serialization
+
+<CodeGroup>
+```json Single BPM
+[
+  {
+    "beat": [0, 0, 1],
+    "bpm": 120.0
+  }
+]
+```
+
+```json Multiple BPM Changes
+[
+  {
+    "beat": [0, 0, 1],
+    "bpm": 120.0
+  },
+  {
+    "beat": [4, 0, 1],
+    "bpm": 240.0
+  },
+  {
+    "beat": [8, 0, 1],
+    "bpm": 90.0
+  }
+]
+```
+</CodeGroup>
+
+Note: The `time` field is computed automatically and is not included in JSON.
+
+## Common Patterns
+
+<CodeGroup>
+```rust Gradual Tempo Changes
+use phichain_chart::bpm_list::{BpmList, BpmPoint};
+use phichain_chart::beat::Beat;
+
+// Gradually speed up
+let mut points = vec![];
+for i in 0..8 {
+    let beat = Beat::from(i as f32 * 4.0);
+    let bpm = 120.0 + (i as f32 * 15.0); // 120, 135, 150, ...
+    points.push(BpmPoint::new(beat, bpm));
+}
+let bpm_list = BpmList::new(points);
+```
+
+```rust Sync with Music
+// If you know the actual timestamps of musical events,
+// you can calculate required BPM changes
+
+use phichain_chart::bpm_list::{BpmList, BpmPoint};
+use phichain_chart::beat::Beat;
+
+// Song has tempo change at 30 seconds
+// Beat 32 should be at 30 seconds
+// First 32 beats in 30 seconds: (32 beats / 30s) * 60 = 64 BPM
+
+let bpm_list = BpmList::new(vec![
+    BpmPoint::new(Beat::ZERO, 64.0),
+    BpmPoint::new(Beat::from(32.0), 120.0), // tempo increases here
+]);
+```
+
+```rust Finding BPM at Beat
+use phichain_chart::bpm_list::BpmList;
+use phichain_chart::beat::Beat;
+
+fn get_bpm_at_beat(bpm_list: &BpmList, beat: Beat) -> f32 {
+    bpm_list.0
+        .iter()
+        .rev()
+        .find(|p| p.beat <= beat)
+        .map(|p| p.bpm)
+        .unwrap_or(120.0)
+}
+
+let bpm = get_bpm_at_beat(&bpm_list, Beat::from(5.0));
+```
+</CodeGroup>
+
+## Performance Notes
+
+- Use `beat_at_f32` instead of `beat_at` in performance-critical loops to avoid Beat allocation
+- The `compute()` method is called automatically when inserting points, so BPM lists are always ready to use
+- Time calculations use linear search from the beginning, which is O(n) where n is the number of BPM points
+- For charts with many BPM changes, consider caching conversion results
+
+## Notes
+
+- All BPM values should be positive
+- The first BPM point should typically be at Beat::ZERO
+- Points are automatically sorted by beat when inserted
+- Times are recomputed whenever the BPM list is modified
+- BPM changes are instantaneous at the specified beat

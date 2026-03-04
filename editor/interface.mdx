@@ -1,0 +1,241 @@
+---
+title: 'Editor Interface'
+description: 'Understanding the Phichain editor UI components, panels, and timeline system'
+---
+
+## Interface Overview
+
+The Phichain editor uses a modular panel-based interface built on `egui` and `egui_dock`. The interface consists of:
+
+- **Menu Bar** - Top-level actions and settings
+- **Dockable Panels** - Modular UI components
+- **Timeline Viewport** - Main editing area
+- **Status Bar** - Project statistics and editor state
+
+## Menu Bar
+
+Located at the top of the window, the menu bar provides access to core functionality.
+
+### File Menu
+
+- **Save** (`Ctrl+S`) - Save the current project
+- **Close** (`Ctrl+W`) - Close the current project
+- **Quit** - Exit the editor
+
+### Tabs Menu
+
+Toggle panels on and off. Available panels:
+- Game
+- Timeline
+- Inspector
+- Timeline Setting
+- Chart Basic Setting
+- Line List
+- BPM List
+- Settings
+
+### Export Menu
+
+- **As Official** - Export to official Phigros format
+
+### Layout Menu
+
+- **Save Current Layout** - Save your panel arrangement
+- **Load Layout** - Restore a saved layout
+- **Reset to Default** (`Ctrl+Shift+L`) - Reset to default layout
+
+## Main Panels
+
+### Game Panel
+
+The game panel provides a real-time preview of your chart.
+
+**Features:**
+- Real-time chart playback
+- Adjustable viewport zoom (`Ctrl+Plus`, `Ctrl+Minus`, `Ctrl+0`)
+- Visual note judgment
+- Illustration display
+
+**Controls:**
+- Click and drag to pan the camera
+- Mouse wheel to zoom
+- Use keyboard shortcuts to control playback
+
+### Timeline Panel
+
+The primary editing interface showing notes and events over time.
+
+**Timeline Components:**
+
+<Accordion title="Timeline Structure">
+  The timeline displays vertically with:
+  - **Current time indicator** - White horizontal line showing playback position
+  - **Beat lines** - Major beats (whole numbers) and subdivisions
+  - **BPM changes** - Labeled with new BPM value
+  - **Note tracks** - Visual representation of notes
+  - **Event tracks** - Line movement and property changes
+</Accordion>
+
+<Accordion title="Timeline Navigation">
+  - **Vertical scrolling** - Mouse wheel or timeline drag
+  - **Horizontal scrolling** - Drag timeline separators to resize
+  - **Zoom** - Adjusted via Timeline Setting panel
+  - **Beat density** - Control subdivision grid density
+</Accordion>
+
+<Accordion title="Timeline Interaction">
+  - **Click notes** to select them
+  - **Drag selection** to select multiple items
+  - **Ctrl+Click** to add to selection
+  - **Hotkeys (Q/W/E/R)** to place notes at cursor position
+</Accordion>
+
+### Inspector Panel
+
+Displays and edits properties of selected items.
+
+**Note Properties:**
+- Beat position
+- X position (lane)
+- Note type
+- Size multiplier
+- Above/below line flag
+
+**Event Properties:**
+- Start beat
+- End beat
+- Event type (Move, Rotate, Alpha, Speed)
+- Start value
+- End value
+- Easing function
+
+### Line List Panel
+
+Manages judgment lines in your chart.
+
+**Features:**
+- Add new lines (`Ctrl+Shift+N`)
+- Delete lines (`Ctrl+Shift+Backspace`)
+- Rename lines
+- Select active line (for note placement)
+- Reorder lines
+
+**Line Selection:**
+- Click a line to select it
+- `Ctrl+1` through `Ctrl+9` - Select lines 1-9
+- `Ctrl+Up/Down` - Cycle through lines
+
+### BPM List Panel
+
+Manages tempo changes throughout the chart.
+
+**Features:**
+- Add BPM change points
+- Edit BPM values
+- Set beat position for changes
+- Remove BPM points
+- Visual BPM timeline
+
+<Note>
+  The BPM list affects how beat positions are converted to real time. Changes here will update the timeline display.
+</Note>
+
+### Timeline Setting Panel
+
+Controls timeline display and editing behavior.
+
+**Settings:**
+- **Zoom** - Vertical zoom level of the timeline
+- **Density** - Beat subdivision (4, 8, 16, 32, etc.)
+- **Lane count** - Number of lanes for note placement
+- **Beat snap** - Enable/disable beat grid snapping
+- **Timeline layout** - Configure which timelines are visible
+
+### Chart Basic Setting Panel
+
+Edit project metadata and basic properties.
+
+**Fields:**
+- Chart name
+- Artist/composer
+- Charter name
+- Difficulty level
+- Illustration path
+- Music offset (milliseconds)
+
+### Settings Panel
+
+Global editor preferences.
+
+<Tabs>
+  <Tab title="General">
+    - **Language** - UI language (English, Chinese, Japanese)
+    - **Theme** - Editor color scheme
+  </Tab>
+  
+  <Tab title="Audio">
+    - **Playback rate** - Playback speed multiplier
+    - **Hit sound** - Toggle hit sound effects
+    - **Metronome** - Toggle metronome click
+  </Tab>
+  
+  <Tab title="Autosave">
+    - **Enabled** - Enable automatic backups
+    - **Interval** - Time between autosaves
+    - **Idle delay** - Wait time after editing before saving
+    - **Max backups** - Number of backup files to keep
+  </Tab>
+  
+  <Tab title="Graphics">
+    - **Render scale** - UI scale factor
+    - **VSync** - Enable vertical sync
+    - **FPS limit** - Maximum frame rate
+  </Tab>
+</Tabs>
+
+## Status Bar
+
+The bottom status bar shows:
+- Phichain version
+- Current FPS
+- Note count
+- Event count
+- Selected notes count
+- Selected events count
+- Unsaved changes indicator (`*`)
+
+## Quick Action Bar
+
+Located in the menu bar, provides one-click access to:
+- Play/Pause toggle
+- Open in file manager
+- Screenshot capture
+- Other frequently used actions
+
+## Timeline Viewport
+
+The timeline viewport is the central editing area showing your chart data.
+
+### Viewport Features
+
+**Visual Elements:**
+- Multiple timeline tracks (configurable)
+- Note representation with color coding:
+  - **Cyan** - Tap notes
+  - **Yellow** - Drag notes
+  - **Magenta** - Flick notes
+  - **Green** - Hold notes
+- Selection highlighting
+- Pending note preview
+- Waveform/spectrogram overlay
+
+**Interaction:**
+- Click to select notes/events
+- Drag to create selection box
+- Hotkeys to place notes
+- Arrow keys to move selected items
+- Right-click for context menu (planned)
+
+<Card title="Next Steps" icon="arrow-right" href="/editor/basic-charting">
+  Learn the basic charting workflow and how to create notes
+</Card>

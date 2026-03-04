@@ -1,0 +1,176 @@
+---
+title: Installation
+description: Download and install Phichain on your system
+---
+
+This guide will walk you through downloading and installing Phichain on your computer.
+
+## System requirements
+
+Before installing Phichain, ensure your system meets these requirements:
+
+### Operating systems
+
+- **Windows**: Windows 10 or later (64-bit)
+- **Linux**: Most modern distributions with X11 support
+- **macOS**: Support may vary (check releases)
+
+### Hardware
+
+- **Graphics**: GPU with OpenGL 3.3+ or WebGL2 support
+- **Memory**: At least 4GB RAM recommended
+- **Storage**: 200MB+ free disk space
+
+<Note>
+  Phichain is built with Bevy engine and uses wgpu for rendering, providing good performance on modern systems.
+</Note>
+
+## Download from releases
+
+Phichain distributes pre-built binaries through GitHub releases:
+
+<Steps>
+  <Step title="Navigate to releases">
+    Visit the [Phichain releases page](https://github.com/Ivan-1F/phichain/releases) on GitHub.
+  </Step>
+  
+  <Step title="Choose your version">
+    Download the latest stable release or a beta version if you want to test new features.
+    
+    <Warning>
+      Beta versions may contain bugs and incomplete features. Use stable releases for production work.
+    </Warning>
+  </Step>
+  
+  <Step title="Download for your platform">
+    Select the appropriate build for your operating system:
+    
+    - Windows: `phichain-windows-x86_64.zip`
+    - Linux: `phichain-linux-x86_64.tar.gz`
+    - macOS: `phichain-macos-*.dmg` (if available)
+  </Step>
+  
+  <Step title="Extract the archive">
+    Extract the downloaded file to a location of your choice.
+    
+    On Windows, you can right-click and select "Extract All".
+    
+    On Linux:
+    ```bash
+    tar -xzf phichain-linux-x86_64.tar.gz
+    ```
+  </Step>
+</Steps>
+
+## First launch
+
+After extracting Phichain, you can launch the application:
+
+### Windows
+
+1. Navigate to the extracted folder
+2. Double-click `phichain.exe` to launch the editor
+3. On first launch, Windows may show a security warning. Click "More info" then "Run anyway"
+
+### Linux
+
+1. Open a terminal in the extracted directory
+2. Make the binary executable (if needed):
+   ```bash
+   chmod +x phichain
+   ```
+3. Run the application:
+   ```bash
+   ./phichain
+   ```
+
+<Note>
+  On Linux, ensure you have required graphics drivers installed for proper GPU acceleration.
+</Note>
+
+## Initial setup
+
+When you first launch Phichain, you'll see the home screen:
+
+<Steps>
+  <Step title="Select your language">
+    Phichain supports English, Chinese (Simplified), and Japanese. Choose your preferred language from the dropdown.
+  </Step>
+  
+  <Step title="Configure settings (optional)">
+    Click the settings icon to customize:
+    
+    - Graphics quality and rendering options
+    - Audio settings and hit sounds
+    - Hotkey bindings
+    - Autosave interval
+    - Game preview settings
+  </Step>
+  
+  <Step title="Ready to create">
+    You're now ready to create your first chart! Click "Create Project" to begin.
+  </Step>
+</Steps>
+
+## Building from source
+
+If you prefer to build Phichain from source or want to contribute to development:
+
+<Steps>
+  <Step title="Install Rust">
+    Install Rust and Cargo from [rustup.rs](https://rustup.rs/)
+  </Step>
+  
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/Ivan-1F/phichain.git
+    cd phichain
+    ```
+  </Step>
+  
+  <Step title="Build the editor">
+    ```bash
+    cargo build --release -p phichain
+    ```
+    
+    The compiled binary will be in `target/release/phichain`
+  </Step>
+  
+  <Step title="Run the editor">
+    ```bash
+    cargo run --release -p phichain
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  Building from source requires a stable Rust toolchain (1.70+) and may take several minutes on first build.
+</Note>
+
+## Troubleshooting
+
+### Application won't start
+
+- Ensure your graphics drivers are up to date
+- Check that your GPU supports OpenGL 3.3 or newer
+- Try running from terminal/command prompt to see error messages
+
+### Graphics issues
+
+- Update your GPU drivers to the latest version
+- Try adjusting graphics settings in the editor preferences
+- On Linux, ensure proper Vulkan or OpenGL support is installed
+
+### Audio not working
+
+- Check system audio settings and ensure audio device is enabled
+- Verify audio file formats are supported (MP3, OGG, FLAC, WAV)
+- Try adjusting audio settings in Phichain preferences
+
+## Next steps
+
+Now that you have Phichain installed, learn how to create your first chart:
+
+<Card title="Quickstart guide" icon="rocket" href="/quickstart">
+  Follow the quickstart tutorial to create your first chart in minutes
+</Card>

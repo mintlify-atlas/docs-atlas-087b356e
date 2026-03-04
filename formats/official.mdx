@@ -1,0 +1,406 @@
+---
+title: Official Phigros Format
+description: The official chart format used by the Phigros game
+---
+
+The Official Phigros format is the native format used by the actual Phigros rhythm game. Charts must be in this format to be played in the official game.
+
+## Overview
+
+The Official format is simpler than Phichain's native format but has some limitations:
+- Single BPM per judge line
+- Linear-only easing for most events
+- Time-based instead of beat-based
+- No child lines or curve tracks
+
+<Warning>
+  This format uses **seconds** for timing instead of beats. All timing is calculated relative to a single BPM value.
+</Warning>
+
+## File Structure
+
+```json
+{
+  "formatVersion": 3,
+  "offset": 0.0,
+  "judgeLineList": [
+    // Judge line objects
+  ]
+}
+```
+
+### Top-Level Fields
+
+<ResponseField name="formatVersion" type="integer" required>
+  Format version. Supports version **1** and **3**. Version 3 adds 2D position support.
+</ResponseField>
+
+<ResponseField name="offset" type="float" required>
+  Audio offset in **seconds** (not milliseconds). Positive values delay the chart.
+</ResponseField>
+
+<ResponseField name="judgeLineList" type="array" required>
+  Array of judge lines. Each line has its own BPM and events.
+</ResponseField>
+
+## Judge Line Structure
+
+Each judge line contains timing events and notes:
+
+```json
+{
+  "bpm": 120.0,
+  "judgeLineMoveEvents": [],
+  "judgeLineRotateEvents": [],
+  "judgeLineDisappearEvents": [],
+  "speedEvents": [],
+  "notesAbove": [],
+  "notesBelow": []
+}
+```
+
+<ParamField name="bpm" type="float">
+  Base BPM for this line. Used to calculate all note timings.
+</ParamField>
+
+<ParamField name="judgeLineMoveEvents" type="array">
+  Position movement events for the judge line
+</ParamField>
+
+<ParamField name="judgeLineRotateEvents" type="array">
+  Rotation events for the judge line
+</ParamField>
+
+<ParamField name="judgeLineDisappearEvents" type="array">
+  Opacity/visibility events (despite the name, it's opacity, not disappear)
+</ParamField>
+
+<ParamField name="speedEvents" type="array">
+  Note approach speed changes
+</ParamField>
+
+<ParamField name="notesAbove" type="array">
+  Notes appearing above the judge line
+</ParamField>
+
+<ParamField name="notesBelow" type="array">
+  Notes appearing below the judge line
+</ParamField>
+
+## Events
+
+### Move Events
+
+Position events control X and Y coordinates:
+
+<CodeGroup>
+```json Format Version 3
+{
+  "startTime": 0.0,
+  "endTime": 2.0,
+  "start": 0.5,
+  "start2": 0.5,
+  "end": 0.8,
+  "end2": 0.3
+}
+```
+
+```json Format Version 1 (Legacy)
+{
+  "startTime": 0.0,
+  "endTime": 2.0,
+  "start": 440.0,
+  "end": 704.0
+}
+```
+</CodeGroup>
+
+#### Format Version 3 (Recommended)
+- `start` / `end`: X position (0.0 to 1.0, where 0.5 is center)
+- `start2` / `end2`: Y position (0.0 to 1.0, where 0.5 is center)
+
+#### Format Version 1 (Legacy)
+- `start` / `end`: Packed X and Y coordinates
+  - X = `(value / 1000).round() / 880.0`
+  - Y = `(value % 1000) / 530.0`
+
+<Note>
+  Use **format version 3** for new charts. Version 1 is maintained for backward compatibility only.
+</Note>
+
+### Rotate Events
+
+Control judge line rotation:
+
+```json
+{
+  "startTime": 0.0,
+  "endTime": 4.0,
+  "start": 0.0,
+  "end": 180.0
+}
+```
+
+- Values are in **degrees**
+- Positive = clockwise rotation
+- Always uses linear interpolation
+
+### Disappear Events (Opacity)
+
+Control judge line and note opacity:
+
+```json
+{
+  "startTime": 0.0,
+  "endTime": 1.0,
+  "start": 0.0,
+  "end": 1.0
+}
+```
+
+- Values range from **0.0** (invisible) to **1.0** (fully visible)
+- Affects both the line and its notes
+
+<Warning>
+  Despite being called "DisappearEvents", these control **opacity**, not visibility. 0.0 = invisible, 1.0 = visible.
+</Warning>
+
+### Speed Events
+
+Control note approach speed:
+
+```json
+{
+  "startTime": 0.0,
+  "endTime": 8.0,
+  "value": 1.0,
+  "floorPosition": 0.0
+}
+```
+
+- `value`: Speed multiplier (1.0 = normal speed)
+- `floorPosition`: Auto-calculated, determines where notes spawn
+- Speed changes are instant (not gradual)
+
+<Info>
+  `floorPosition` is calculated when exporting from Phichain. You don't need to set it manually.
+</Info>
+
+## Notes
+
+Notes define tap, hold, drag, and flick interactions:
+
+<CodeGroup>
+```json Tap Note
+{
+  "type": 1,
+  "time": 2.0,
+  "holdTime": 0.0,
+  "positionX": 9.0,
+  "speed": 1.0,
+  "floorPosition": 0.0
+}
+```
+
+```json Hold Note
+{
+  "type": 3,
+  "time": 4.0,
+  "holdTime": 2.0,
+  "positionX": 9.0,
+  "speed": 1.0,
+  "floorPosition": 0.0
+}
+```
+
+```json Drag Note
+{
+  "type": 2,
+  "time": 6.0,
+  "holdTime": 0.0,
+  "positionX": 5.0,
+  "speed": 1.0,
+  "floorPosition": 0.0
+}
+```
+
+```json Flick Note
+{
+  "type": 4,
+  "time": 8.0,
+  "holdTime": 0.0,
+  "positionX": 13.0,
+  "speed": 1.5,
+  "floorPosition": 0.0
+}
+```
+</CodeGroup>
+
+### Note Fields
+
+<ParamField name="type" type="integer">
+  Note type: `1` = Tap, `2` = Drag, `3` = Hold, `4` = Flick
+</ParamField>
+
+<ParamField name="time" type="float">
+  Hit time in seconds (calculated from beats using BPM)
+</ParamField>
+
+<ParamField name="holdTime" type="float">
+  Hold duration in seconds (0.0 for non-hold notes)
+</ParamField>
+
+<ParamField name="positionX" type="float">
+  Horizontal position. Range: 0-18, where 9 is center.
+</ParamField>
+
+<ParamField name="speed" type="float">
+  Note approach speed multiplier
+</ParamField>
+
+<ParamField name="floorPosition" type="float">
+  Auto-calculated spawn position. Leave as 0.0 when creating manually.
+</ParamField>
+
+## Coordinate System
+
+### Position (Move Events)
+- **Format Version 3**: 0.0 to 1.0 (0.5 = center)
+- **Canvas**: 0.5 maps to center, 0.0 to left edge, 1.0 to right edge
+
+### Note Position
+- **Range**: 0 to 18 (9 = center)
+- **Canvas width**: 1920 pixels
+- **Conversion**: `canvasX = (positionX - 9) * (1920/18)`
+
+## Time Calculation
+
+All times are in seconds, calculated from beats:
+
+```
+time = beat * 60.0 / bpm * 1.875
+```
+
+The `1.875` factor is a Phigros-specific constant.
+
+<Accordion title="Why 1.875?">
+  This is a scaling factor used internally by Phigros to convert musical beats to in-game time units. It's part of the game's original design and must be preserved for accurate timing.
+</Accordion>
+
+## Complete Example
+
+```json
+{
+  "formatVersion": 3,
+  "offset": 0.0,
+  "judgeLineList": [
+    {
+      "bpm": 120.0,
+      "judgeLineMoveEvents": [
+        {
+          "startTime": 0.0,
+          "endTime": 4.0,
+          "start": 0.5,
+          "start2": 0.5,
+          "end": 0.8,
+          "end2": 0.3
+        }
+      ],
+      "judgeLineRotateEvents": [
+        {
+          "startTime": 0.0,
+          "endTime": 4.0,
+          "start": 0.0,
+          "end": 180.0
+        }
+      ],
+      "judgeLineDisappearEvents": [
+        {
+          "startTime": 0.0,
+          "endTime": 1.0,
+          "start": 0.0,
+          "end": 1.0
+        }
+      ],
+      "speedEvents": [
+        {
+          "startTime": 0.0,
+          "endTime": 8.0,
+          "value": 1.0,
+          "floorPosition": 0.0
+        }
+      ],
+      "notesAbove": [
+        {
+          "type": 1,
+          "time": 2.0,
+          "holdTime": 0.0,
+          "positionX": 9.0,
+          "speed": 1.0,
+          "floorPosition": 0.0
+        },
+        {
+          "type": 3,
+          "time": 4.0,
+          "holdTime": 1.5,
+          "positionX": 7.0,
+          "speed": 1.0,
+          "floorPosition": 0.0
+        }
+      ],
+      "notesBelow": [
+        {
+          "type": 2,
+          "time": 3.0,
+          "holdTime": 0.0,
+          "positionX": 11.0,
+          "speed": 1.0,
+          "floorPosition": 0.0
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Conversion from Phichain
+
+When converting from Phichain native format:
+
+1. **BPM normalization**: Uses the first BPM point as the base
+2. **Beat to time**: Converts beats to seconds using BPM
+3. **Event cutting**: Non-linear easing is cut into small linear segments
+4. **Floor position calculation**: Automatically computed for notes and speed events
+
+<Warning>
+  Converting from Phichain to Official format loses:
+  - Non-linear easing (converted to many small linear segments)
+  - Child line hierarchy
+  - Multiple BPM support (normalized to single BPM)
+  - Curve note tracks
+</Warning>
+
+## Loading in Phichain
+
+```rust
+use phichain_chart::format::official::OfficialChart;
+use phichain_chart::primitive::Format;
+
+// Load official format
+let json_str = std::fs::read_to_string("chart.json")?;
+let official: OfficialChart = serde_json::from_str(&json_str)?;
+
+// Convert to primitive for processing
+let primitive = official.into_primitive()?;
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="RPE Format" icon="edit" href="/formats/rpe">
+    Learn about Re:PhiEdit format
+  </Card>
+  <Card title="Format Conversion" icon="arrow-right-arrow-left" href="/guides/conversion">
+    Convert between formats
+  </Card>
+</CardGroup>
