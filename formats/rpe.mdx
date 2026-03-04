@@ -1,21 +1,9 @@
 ---
 title: RPE Format
-description: The Re:PhiEdit chart format for community compatibility
+description: Re:PhiEdit chart format specification
 ---
 
-RPE (Re:PhiEdit) is a popular community chart format created for the Re:PhiEdit editor. It's widely used in the Phigros community and supports advanced features like bezier easing and multiple BPM changes.
-
-## Overview
-
-RPE format strengths:
-- Multiple BPM support via BPM list
-- Full easing function support including custom bezier curves
-- Event layers for complex movements
-- Beat-based timing (like Phichain)
-
-<Info>
-  RPE format is often the best choice for sharing charts with the wider Phigros community, as it's supported by many popular editors.
-</Info>
+RPE (Re:PhiEdit) is a popular community chart format created for the Re:PhiEdit charting tool. It features rich easing support and an event layer system.
 
 ## File Structure
 
@@ -25,11 +13,11 @@ RPE format strengths:
     "RPEVersion": 120,
     "offset": 0,
     "name": "Song Name",
-    "composer": "Artist",
-    "charter": "Charter Name",
-    "level": "HD Lv.?",
-    "song": "music.mp3",
+    "song": "audio.mp3",
     "background": "bg.png",
+    "composer": "Artist",
+    "charter": "Charter",
+    "level": "SP Lv.?",
     "id": "unique-id"
   },
   "BPMList": [
@@ -39,118 +27,147 @@ RPE format strengths:
     }
   ],
   "judgeLineList": [
-    // Judge line objects
+    // Line objects
   ]
 }
 ```
 
-### Metadata (META)
+## Field Reference
 
-<ResponseField name="RPEVersion" type="integer" required>
-  RPE format version number. Current version is **120**.
-</ResponseField>
+### RpeChart Root
 
-<ResponseField name="offset" type="integer" required>
-  Audio offset in milliseconds
-</ResponseField>
+<ParamField path="META" type="object" required>
+  Chart metadata containing song information, authorship, and file references.
+</ParamField>
 
-<ResponseField name="name" type="string">
-  Song name
-</ResponseField>
+<ParamField path="BPMList" type="array" required>
+  Global BPM change points (unlike Official format's per-line BPM).
+</ParamField>
 
-<ResponseField name="composer" type="string">
-  Music composer/artist
-</ResponseField>
+<ParamField path="judgeLineList" type="array" required>
+  Array of judgment lines with event layers.
+</ParamField>
 
-<ResponseField name="charter" type="string">
-  Chart author
-</ResponseField>
+### META Object
 
-<ResponseField name="level" type="string">
-  Difficulty level (e.g., "HD Lv.15")
-</ResponseField>
+<ParamField path="RPEVersion" type="integer" required>
+  RPE format version. Common values: `100`, `120`.
+</ParamField>
 
-<ResponseField name="song" type="string">
-  Audio file path
-</ResponseField>
+<ParamField path="offset" type="integer" required>
+  Audio offset in **milliseconds** (stored as integer).
+</ParamField>
 
-<ResponseField name="background" type="string">
-  Background image path
-</ResponseField>
+<ParamField path="name" type="string">
+  Song display name.
+</ParamField>
 
-### BPM List
+<ParamField path="song" type="string">
+  Audio file path.
+</ParamField>
 
-Supports multiple BPM changes:
+<ParamField path="background" type="string">
+  Background image path.
+</ParamField>
+
+<ParamField path="composer" type="string">
+  Music composer/artist.
+</ParamField>
+
+<ParamField path="charter" type="string">
+  Chart creator.
+</ParamField>
+
+<ParamField path="level" type="string">
+  Difficulty level (free-form text).
+</ParamField>
+
+<ParamField path="id" type="string">
+  Unique chart identifier.
+</ParamField>
+
+### BPM Point
 
 ```json
-"BPMList": [
-  {
-    "bpm": 120.0,
-    "startTime": [0, 0, 1]
-  },
-  {
-    "bpm": 180.0,
-    "startTime": [16, 0, 1]
-  }
-]
+{
+  "bpm": 140.0,
+  "startTime": [8, 0, 1]
+}
 ```
 
-Each BPM point:
-- `bpm`: Tempo in beats per minute
-- `startTime`: Beat when this BPM starts, in `[beat, numerator, denominator]` format
+<ParamField path="bpm" type="number" required>
+  Tempo in beats per minute.
+</ParamField>
 
-## Judge Line Structure
+<ParamField path="startTime" type="array" required>
+  Beat position as `[bar, numerator, denominator]`.
+</ParamField>
 
-Judge lines use **event layers** for complex animations:
+### Judge Line
 
 ```json
 {
   "eventLayers": [
-    {
-      "alphaEvents": [],
-      "moveXEvents": [],
-      "moveYEvents": [],
-      "rotateEvents": [],
-      "speedEvents": []
-    }
+    // Event layer objects
   ],
-  "notes": []
+  "notes": [
+    // Note objects
+  ]
 }
 ```
 
-### Event Layers
+<ParamField path="eventLayers" type="array" required>
+  Array of event layers. Each layer contains move, rotate, alpha, and speed events.
 
-Event layers allow multiple simultaneous event timelines. Events from all layers are combined.
+  <Note>
+    During import, all event layers are flattened into a single layer. Overlapping events from different layers may produce unexpected results.
+  </Note>
+</ParamField>
 
-<Info>
-  Multiple event layers are useful for complex movements. For example, one layer can handle basic movement while another adds oscillation effects.
-</Info>
+<ParamField path="notes" type="array" required>
+  Notes attached to this line.
+</ParamField>
 
-<Warning>
-  When converting to RPE from Phichain, all events go into a single event layer. The layer structure is preserved when importing back.
-</Warning>
+### Event Layer
 
-## Events
+```json
+{
+  "moveXEvents": [],
+  "moveYEvents": [],
+  "rotateEvents": [],
+  "alphaEvents": [],
+  "speedEvents": []
+}
+```
 
-RPE events support both standard easing and custom bezier curves:
+<ParamField path="moveXEvents" type="array">
+  Horizontal position events.
+</ParamField>
 
-<CodeGroup>
-```json Linear Easing
+<ParamField path="moveYEvents" type="array">
+  Vertical position events.
+</ParamField>
+
+<ParamField path="rotateEvents" type="array">
+  Rotation events.
+</ParamField>
+
+<ParamField path="alphaEvents" type="array">
+  Opacity events (0-255).
+</ParamField>
+
+<ParamField path="speedEvents" type="array">
+  Speed events.
+</ParamField>
+
+### Common Event
+
+Used for move, rotate, and alpha events.
+
+```json
 {
   "startTime": [0, 0, 1],
   "endTime": [4, 0, 1],
-  "start": 0.0,
-  "end": 500.0,
-  "easingType": 1,
-  "bezier": 0,
-  "bezierPoints": [0.0, 0.0, 0.0, 0.0]
-}
-```
-
-```json Ease Out Sine
-{
-  "startTime": [0, 0, 1],
-  "endTime": [2, 0, 1],
   "start": 0.0,
   "end": 100.0,
   "easingType": 2,
@@ -159,122 +176,61 @@ RPE events support both standard easing and custom bezier curves:
 }
 ```
 
-```json Custom Bezier
-{
-  "startTime": [0, 0, 1],
-  "endTime": [4, 0, 1],
-  "start": 0.0,
-  "end": 500.0,
-  "easingType": 1,
-  "bezier": 1,
-  "bezierPoints": [0.42, 0.0, 0.58, 1.0]
-}
-```
-</CodeGroup>
-
-### Event Fields
-
-<ParamField name="startTime" type="array">
-  Start beat in `[beat, numerator, denominator]` format
+<ParamField path="startTime" type="array" required>
+  Event start beat `[bar, numerator, denominator]`.
 </ParamField>
 
-<ParamField name="endTime" type="array">
-  End beat in `[beat, numerator, denominator]` format
+<ParamField path="endTime" type="array" required>
+  Event end beat.
 </ParamField>
 
-<ParamField name="start" type="number">
-  Starting value (type depends on event kind)
+<ParamField path="start" type="number|integer" required>
+  Starting value. Type depends on event:
+  - Position: `number` (pixels)
+  - Rotation: `number` (degrees)
+  - Alpha: `integer` (0-255)
 </ParamField>
 
-<ParamField name="end" type="number">
-  Ending value (type depends on event kind)
+<ParamField path="end" type="number|integer" required>
+  Ending value.
 </ParamField>
 
-<ParamField name="easingType" type="integer">
-  Easing function ID (0-29). See easing table below.
+<ParamField path="easingType" type="integer" required>
+  Easing function ID (see [Easing Table](#easing-mapping)).
 </ParamField>
 
-<ParamField name="bezier" type="integer">
-  Whether to use bezier curve: `0` = use easingType, `1` = use bezierPoints
+<ParamField path="bezier" type="integer" required>
+  Whether to use custom bezier curve:
+  - `0` - Use standard easing
+  - `1` - Use bezier curve from `bezierPoints`
 </ParamField>
 
-<ParamField name="bezierPoints" type="array">
-  Cubic bezier control points: `[x1, y1, x2, y2]`
+<ParamField path="bezierPoints" type="array" required>
+  Bezier control points `[x1, y1, x2, y2]` for custom easing.
 </ParamField>
 
-### Event Types
-
-- **moveXEvents**: Horizontal position (pixels from center)
-- **moveYEvents**: Vertical position (pixels from center)
-- **rotateEvents**: Rotation in degrees (positive = counterclockwise in RPE, converted to clockwise for Phichain)
-- **alphaEvents**: Opacity (0-255)
-- **speedEvents**: Note approach speed
-
-<Warning>
-  RPE rotation values are negated when converting to/from Phichain due to different rotation direction conventions.
-</Warning>
-
-### Easing Types
-
-<Accordion title="View all RPE easing types">
-  | ID | Easing Function |
-  |----|----------------|
-  | 0-1 | Linear |
-  | 2 | EaseOutSine |
-  | 3 | EaseInSine |
-  | 4 | EaseOutQuad |
-  | 5 | EaseInQuad |
-  | 6 | EaseInOutSine |
-  | 7 | EaseInOutQuad |
-  | 8 | EaseOutCubic |
-  | 9 | EaseInCubic |
-  | 10 | EaseOutQuart |
-  | 11 | EaseInQuart |
-  | 12 | EaseInOutCubic |
-  | 13 | EaseInOutQuart |
-  | 14 | EaseOutQuint |
-  | 15 | EaseInQuint |
-  | 16 | EaseOutExpo |
-  | 17 | EaseInExpo |
-  | 18 | EaseOutCirc |
-  | 19 | EaseInCirc |
-  | 20 | EaseOutBack |
-  | 21 | EaseInBack |
-  | 22 | EaseInOutCirc |
-  | 23 | EaseInOutBack |
-  | 24 | EaseOutElastic |
-  | 25 | EaseInElastic |
-  | 26 | EaseOutBounce |
-  | 27 | EaseInBounce |
-  | 28 | EaseInOutBounce |
-  | 29 | EaseInOutElastic |
-</Accordion>
-
-### Speed Events
-
-Speed events in RPE are simpler than other events:
+### Speed Event
 
 ```json
 {
   "startTime": [0, 0, 1],
-  "endTime": [8, 0, 1],
-  "start": 10.0,
-  "end": 10.0
+  "endTime": [4, 0, 1],
+  "start": 1.0,
+  "end": 1.0
 }
 ```
 
 <Note>
-  Speed events always use linear interpolation. The `easingType` and `bezier` fields are not used.
+  Speed events always use **linear easing** regardless of bezier settings.
 </Note>
 
-## Notes
+### Note
 
-<CodeGroup>
-```json Tap Note
+```json
 {
   "type": 1,
-  "startTime": [4, 0, 1],
-  "endTime": [4, 0, 1],
+  "startTime": [2, 0, 1],
+  "endTime": [2, 0, 1],
   "positionX": 0.0,
   "above": 1,
   "speed": 1.0,
@@ -283,83 +239,71 @@ Speed events in RPE are simpler than other events:
 }
 ```
 
-```json Hold Note
-{
-  "type": 2,
-  "startTime": [8, 0, 1],
-  "endTime": [10, 0, 1],
-  "positionX": 100.0,
-  "above": 1,
-  "speed": 1.0,
-  "size": 1.0,
-  "visibleTime": 999999.0
-}
-```
+<ParamField path="type" type="integer" required>
+  Note type:
+  - `1` - Tap
+  - `2` - Hold
+  - `3` - Flick  
+  - `4` - Drag
 
-```json Drag Note
-{
-  "type": 4,
-  "startTime": [12, 0, 1],
-  "endTime": [12, 0, 1],
-  "positionX": -50.0,
-  "above": 2,
-  "speed": 1.0,
-  "size": 1.0,
-  "visibleTime": 999999.0
-}
-```
-
-```json Flick Note
-{
-  "type": 3,
-  "startTime": [16, 0, 1],
-  "endTime": [16, 0, 1],
-  "positionX": 50.0,
-  "above": 1,
-  "speed": 1.5,
-  "size": 1.0,
-  "visibleTime": 999999.0
-}
-```
-</CodeGroup>
-
-### Note Fields
-
-<ParamField name="type" type="integer">
-  Note type: `1` = Tap, `2` = Hold, `3` = Flick, `4` = Drag
+  <Warning>
+    RPE numbering differs from Official format! (`2` and `3` are swapped)
+  </Warning>
 </ParamField>
 
-<ParamField name="startTime" type="array">
-  Hit time in beats `[beat, numerator, denominator]`
+<ParamField path="startTime" type="array" required>
+  Note start beat.
 </ParamField>
 
-<ParamField name="endTime" type="array">
-  End time for hold notes (same as startTime for non-hold)
+<ParamField path="endTime" type="array" required>
+  Note end beat. Same as `startTime` for non-hold notes.
 </ParamField>
 
-<ParamField name="positionX" type="float">
-  Horizontal position in pixels from line center
+<ParamField path="positionX" type="number" required>
+  Horizontal position in **pixels** (not normalized like Official format).
 </ParamField>
 
-<ParamField name="above" type="integer">
-  Side: `1` = above the line, `2` = below the line
+<ParamField path="above" type="integer" required>
+  Position relative to line:
+  - `1` - Above
+  - `2` - Below
 </ParamField>
 
-<ParamField name="speed" type="float">
-  Approach speed multiplier
+<ParamField path="speed" type="number" required>
+  Note approach speed multiplier.
 </ParamField>
 
-<ParamField name="size" type="float">
-  Note size (usually 1.0, not supported by Phichain)
+<ParamField path="size" type="number" default="1.0">
+  Note size multiplier. **Ignored during import** (not supported in Phichain).
 </ParamField>
 
-<ParamField name="visibleTime" type="float">
-  How early the note appears (usually 999999.0 for always visible)
+<ParamField path="visibleTime" type="number" default="999999.0">
+  How early the note becomes visible. **Ignored during import**.
 </ParamField>
 
-<Note>
-  The `size` and `visibleTime` fields are ignored when importing to Phichain. When exporting, default values are used.
-</Note>
+## Easing Mapping
+
+RPE uses integer IDs for easing functions:
+
+| ID | Easing Function | ID | Easing Function |
+|----|-----------------|----|-----------------|
+| 0  | Linear | 15 | EaseInQuint |
+| 1  | Linear | 16 | EaseOutExpo |
+| 2  | EaseOutSine | 17 | EaseInExpo |
+| 3  | EaseInSine | 18 | EaseOutCirc |
+| 4  | EaseOutQuad | 19 | EaseInCirc |
+| 5  | EaseInQuad | 20 | EaseOutBack |
+| 6  | EaseInOutSine | 21 | EaseInBack |
+| 7  | EaseInOutQuad | 22 | EaseInOutCirc |
+| 8  | EaseOutCubic | 23 | EaseInOutBack |
+| 9  | EaseInCubic | 24 | EaseOutElastic |
+| 10 | EaseOutQuart | 25 | EaseInElastic |
+| 11 | EaseInQuart | 26 | EaseOutBounce |
+| 12 | EaseInOutCubic | 27 | EaseInBounce |
+| 13 | EaseInOutQuart | 28 | EaseInOutBounce |
+| 14 | EaseOutQuint | 29 | EaseInOutElastic |
+
+Source: `phichain-chart/src/format/rpe.rs:130-161`
 
 ## Complete Example
 
@@ -367,19 +311,23 @@ Speed events in RPE are simpler than other events:
 {
   "META": {
     "RPEVersion": 120,
-    "offset": 0,
-    "name": "Example Song",
-    "composer": "Artist Name",
-    "charter": "Charter Name",
-    "level": "HD Lv.15",
+    "offset": -50,
+    "name": "Example Chart",
     "song": "music.mp3",
-    "background": "bg.png",
+    "background": "bg.jpg",
+    "composer": "Composer Name",
+    "charter": "Charter Name",
+    "level": "SP Lv.15",
     "id": "example-001"
   },
   "BPMList": [
     {
-      "bpm": 120.0,
+      "bpm": 140.0,
       "startTime": [0, 0, 1]
+    },
+    {
+      "bpm": 160.0,
+      "startTime": [16, 0, 1]
     }
   ],
   "judgeLineList": [
@@ -389,7 +337,7 @@ Speed events in RPE are simpler than other events:
           "moveXEvents": [
             {
               "startTime": [0, 0, 1],
-              "endTime": [4, 0, 1],
+              "endTime": [8, 0, 1],
               "start": 0.0,
               "end": 200.0,
               "easingType": 8,
@@ -400,7 +348,7 @@ Speed events in RPE are simpler than other events:
           "moveYEvents": [
             {
               "startTime": [0, 0, 1],
-              "endTime": [4, 0, 1],
+              "endTime": [8, 0, 1],
               "start": 0.0,
               "end": 0.0,
               "easingType": 1,
@@ -411,10 +359,10 @@ Speed events in RPE are simpler than other events:
           "rotateEvents": [
             {
               "startTime": [0, 0, 1],
-              "endTime": [4, 0, 1],
+              "endTime": [8, 0, 1],
               "start": 0.0,
-              "end": -180.0,
-              "easingType": 6,
+              "end": -360.0,
+              "easingType": 7,
               "bezier": 0,
               "bezierPoints": [0.0, 0.0, 0.0, 0.0]
             }
@@ -422,8 +370,8 @@ Speed events in RPE are simpler than other events:
           "alphaEvents": [
             {
               "startTime": [0, 0, 1],
-              "endTime": [1, 0, 1],
-              "start": 0,
+              "endTime": [100, 0, 1],
+              "start": 255,
               "end": 255,
               "easingType": 1,
               "bezier": 0,
@@ -433,9 +381,9 @@ Speed events in RPE are simpler than other events:
           "speedEvents": [
             {
               "startTime": [0, 0, 1],
-              "endTime": [8, 0, 1],
-              "start": 10.0,
-              "end": 10.0
+              "endTime": [100, 0, 1],
+              "start": 1.0,
+              "end": 1.0
             }
           ]
         }
@@ -443,8 +391,8 @@ Speed events in RPE are simpler than other events:
       "notes": [
         {
           "type": 1,
-          "startTime": [2, 0, 1],
-          "endTime": [2, 0, 1],
+          "startTime": [0, 0, 1],
+          "endTime": [0, 0, 1],
           "positionX": 0.0,
           "above": 1,
           "speed": 1.0,
@@ -453,8 +401,8 @@ Speed events in RPE are simpler than other events:
         },
         {
           "type": 2,
-          "startTime": [4, 0, 1],
-          "endTime": [6, 0, 1],
+          "startTime": [2, 0, 1],
+          "endTime": [4, 0, 1],
           "positionX": 100.0,
           "above": 1,
           "speed": 1.0,
@@ -467,48 +415,73 @@ Speed events in RPE are simpler than other events:
 }
 ```
 
-## Conversion Notes
-
-### From Phichain to RPE
-- Events are placed in a single event layer
-- Rotation values are negated (Phichain uses clockwise, RPE uses counterclockwise)
-- Custom easing uses bezier mode with bezierPoints
-- Child lines are flattened
-
-### From RPE to Phichain
-- All event layers are merged
-- Metadata is lost (RPE metadata is not stored in Phichain format)
-- Rotation values are negated
-- `size` and `visibleTime` note properties are ignored
-
-<Warning>
-  Converting back and forth between RPE and Phichain may lose metadata like song name, composer, and background image. Keep the original files as backups.
-</Warning>
-
-## Loading in Phichain
-
-```rust
-use phichain_chart::format::rpe::RpeChart;
-use phichain_chart::primitive::Format;
-
-// Load RPE format
-let json_str = std::fs::read_to_string("chart.json")?;
-let rpe: RpeChart = serde_json::from_str(&json_str)?;
-
-// Convert to primitive
-let primitive = rpe.into_primitive()?;
-
-// Convert back to RPE
-let rpe = RpeChart::from_primitive(primitive)?;
-```
-
-## Next Steps
+## Key Differences from Official
 
 <CardGroup cols={2}>
-  <Card title="Primitive Format" icon="code" href="/formats/primitive">
-    Learn about the internal format
+  <Card title="Global BPM List" icon="list">
+    BPM changes apply globally, not per-line.
   </Card>
-  <Card title="Format Conversion" icon="arrow-right-arrow-left" href="/guides/conversion">
-    Convert between formats
+  <Card title="Pixel Coordinates" icon="ruler">
+    Position values are in pixels, not normalized 0-1.
+  </Card>
+  <Card title="Rich Easing" icon="wave-sine">
+    30 easing functions plus custom bezier curves.
+  </Card>
+  <Card title="Rotation Sign" icon="rotate">
+    Rotation values are **negated** during conversion (RPE rotates opposite direction).
+  </Card>
+</CardGroup>
+
+## Conversion Notes
+
+### Event Layer Flattening
+
+RPE supports multiple event layers per line, but Phichain flattens them:
+
+```rust
+// All layers combined
+let x_events = line.event_layers
+    .iter()
+    .flat_map(|layer| layer.move_xevents.clone())
+    .collect();
+```
+
+If layers have overlapping events, the behavior is undefined.
+
+### Rotation Direction
+
+RPE rotation is negated during conversion:
+
+```rust
+// Import: RPE → Phichain
+start: -event.start,
+end: -event.end,
+
+// Export: Phichain → RPE  
+start: -rpe_event.start,
+end: -rpe_event.end,
+```
+
+### Note Timing
+
+Hold duration is computed from beat difference:
+
+```rust
+let start_beat = note.start_time.into();
+let end_beat = note.end_time.into();
+let hold_beat = end_beat - start_beat;
+```
+
+## Source Code
+
+RPE format implementation:
+- `phichain-chart/src/format/rpe.rs`
+
+<CardGroup cols={2}>
+  <Card title="Official Format" icon="gamepad" href="/formats/official">
+    Compare with official Phigros format
+  </Card>
+  <Card title="Easing Functions" icon="chart-line" href="/api/phichain-chart#easing">
+    Learn about easing functions
   </Card>
 </CardGroup>

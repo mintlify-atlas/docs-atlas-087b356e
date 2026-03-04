@@ -1,381 +1,402 @@
 ---
-title: 'Advanced Features'
-description: 'Master advanced charting techniques in Phichain including curve notes, events, and multi-line editing'
+title: Advanced Features
+description: Master complex animations, multi-line coordination, and advanced editing techniques
 ---
 
-## Line Events
-
-Line events control how judgment lines move and transform over time. Events are the key to creating dynamic, visually interesting charts.
-
-### Event Types
-
-Phichain supports several event types:
-
-<CardGroup cols={2}>
-  <Card title="Move Events" icon="arrows-up-down-left-right">
-    Control the X and Y position of the line
-  </Card>
-  
-  <Card title="Rotate Events" icon="rotate">
-    Control the rotation angle of the line
-  </Card>
-  
-  <Card title="Alpha Events" icon="eye">
-    Control the opacity/visibility of the line
-  </Card>
-  
-  <Card title="Speed Events" icon="gauge">
-    Control the scroll speed of notes on the line
-  </Card>
-</CardGroup>
-
-### Creating Events
-
-Events are created on the event timeline (separate from note timeline):
-
-1. Select the line you want to add events to
-2. Navigate to the event timeline for that line
-3. Use the timeline interface to create event points
-4. Set start beat, end beat, and values
-
-### Event Properties
-
-Each event has:
-- **Start Beat** - When the event begins
-- **End Beat** - When the event completes
-- **Start Value** - Initial value
-- **End Value** - Target value
-- **Easing** - Interpolation curve (linear, ease-in, ease-out, etc.)
-
-### Easing Functions
-
-Easing controls how values transition between start and end:
-- **Linear** - Constant speed
-- **Ease In/Out** - Smooth acceleration/deceleration
-- **Custom curves** - For precise control
-
-<Tip>
-  Experiment with different easing functions to create more natural-looking movement.
-</Tip>
-
-## Curve Notes
-
-Curve notes are advanced hold notes with custom curved paths.
-
-### What are Curve Notes?
-
-Curve notes extend traditional hold notes by allowing:
-- **Custom paths** - Notes can curve left, right, or in complex patterns
-- **Multiple segments** - Build complex shapes from simple curves
-- **Visual appeal** - Create flowing, artistic note patterns
-
-### Creating Curve Notes
-
-Curve note creation workflow:
-
-1. Start with a regular hold note
-2. Convert it to a curve note using the Inspector
-3. Add control points to define the curve path
-4. Adjust control points to shape the curve
-
-### Curve Note Tracks
-
-Curve notes are managed through a **Curve Note Track** system:
-- Each curve note has its own track entity
-- Tracks contain control points for the curve path
-- Tracks can be edited in the Inspector panel
-
-<Note>
-  Curve notes are a Phichain-specific feature and may not export perfectly to all formats.
-</Note>
-
-## Multi-line Editing
-
-### Working with Multiple Lines
-
-Complex charts often require multiple judgment lines working together.
-
-**Timeline Organization:**
-- Each line can have its own note timeline
-- Each line can have separate event timelines
-- Timelines can be arranged horizontally for side-by-side editing
-- Drag timeline separators to adjust width allocation
-
-### Timeline Layout
-
-Customize which timelines are visible:
-
-1. Open **Timeline Setting** panel
-2. Configure **Timeline Layout**
-3. Add/remove note and event timelines
-4. Reorder timelines by dragging timeline badges
-
-<Accordion title="Timeline Layout Example">
-  For a 3-line chart, you might configure:
-  - Left third: Line 1 notes
-  - Middle third: Line 2 notes  
-  - Right third: Line 3 notes
-  
-  This allows you to see all lines simultaneously and understand their relationships.
-</Accordion>
-
-### Copying Between Lines
-
-Copy notes from one line to another:
-
-1. Select notes on the source line
-2. Copy with `Ctrl+C`
-3. Select the target line
-4. Position cursor and paste with `Ctrl+V`
-
-The notes will be created on the new line while preserving timing and positions.
-
-## Automation and Batch Operations
-
-### Batch Editing
-
-Edit multiple items at once:
-
-1. Select multiple notes or events
-2. Move them together with arrow keys
-3. Delete them all with `Backspace`
-4. Copy/paste entire sections
-
-### Command Sequences
-
-Phichain groups related operations into command sequences:
-- Multi-note moves are one undo action
-- Batch deletes are one undo action
-- Copy/paste operations are atomic
-
-This makes undo/redo more intuitive and predictable.
-
-## Spectrogram View
-
-Phichain can generate a spectrogram of your audio file for visual reference.
-
-### Using the Spectrogram
-
-- **Visual timing guide** - See where beats and transients occur
-- **Frequency analysis** - Identify bass, mid, and high frequency elements
-- **Timing verification** - Confirm your notes align with audio features
-
-The spectrogram appears as an overlay on the timeline (when enabled).
-
-## Advanced Selection
-
-### Drag Selection
-
-Create rectangular selections on the timeline:
-
-1. Click and drag on empty timeline space
-2. A selection box appears
-3. Release to select all notes/events in the box
-
-**Selection box coordinates:**
-- Horizontal = lane/position range
-- Vertical = time/beat range
-
-### Additive Selection
-
-Build complex selections incrementally:
-- Hold `Ctrl` while clicking to add individual items
-- Hold `Ctrl` while dragging to add box selections
-- Already selected items remain selected
-
-### Selection with Events
-
-Events and notes can be selected together:
-- Use drag selection across both note and event timelines
-- Copy/paste will include both notes and events
-- Delete works on mixed selections
-
-## Inspector Advanced Usage
-
-### Bulk Property Editing
-
-When multiple items are selected:
-- Inspector shows common properties
-- Editing a value updates **all selected items**
-- Great for adjusting size, position, or other properties in bulk
-
-<Warning>
-  Bulk editing applies the exact value to all items. Use arrow keys for relative movement instead.
-</Warning>
-
-### Precision Editing
-
-For precise control:
-- Enter exact decimal beat positions (e.g., `4.375`)
-- Use decimal X positions for fine lane control
-- Adjust hold beat duration to exact values
-
-## Playback and Testing
-
-### Playback Controls
-
-<CardGroup cols={2}>
-  <Card title="Play/Pause" icon="play">
-    Press `Space` to toggle playback
-  </Card>
-  
-  <Card title="Seek Forward" icon="forward">
-    Press `]` to jump forward (hold to scrub)
-  </Card>
-  
-  <Card title="Seek Backward" icon="backward">
-    Press `[` to jump backward (hold to scrub)
-  </Card>
-  
-  <Card title="Speed Control" icon="gauge">
-    Adjust playback rate in Settings panel
-  </Card>
-</CardGroup>
-
-### Preview Tips
+## Easing Functions
+
+Easing functions control how values transition in events, creating natural-looking motion. The editor supports a wide variety of easing types.
+
+### Available Easing Types
+
+<Tabs>
+  <Tab title="Linear">
+    **Linear**
+    
+    Constant rate of change from start to end.
+    
+    - Best for: Mechanical movement, speed changes
+    - No acceleration or deceleration
+  </Tab>
+  <Tab title="Sine">
+    **EaseInSine**, **EaseOutSine**, **EaseInOutSine**
+    
+    Smooth, gentle curves.
+    
+    - Best for: Subtle animations, fade effects
+    - Very smooth acceleration/deceleration
+  </Tab>
+  <Tab title="Quad">
+    **EaseInQuad**, **EaseOutQuad**, **EaseInOutQuad**
+    
+    Quadratic curves (x²).
+    
+    - Best for: UI elements, basic motion
+    - Moderate acceleration
+  </Tab>
+  <Tab title="Cubic">
+    **EaseInCubic**, **EaseOutCubic**, **EaseInOutCubic**
+    
+    Cubic curves (x³).
+    
+    - Best for: Most animations, line movement
+    - Stronger acceleration than Quad
+  </Tab>
+  <Tab title="Quart/Quint">
+    **EaseInQuart/Quint**, **EaseOutQuart/Quint**, **EaseInOutQuart/Quint**
+    
+    Higher-power curves (x⁴, x⁵).
+    
+    - Best for: Dramatic, impactful animations
+    - Very strong acceleration
+  </Tab>
+  <Tab title="Expo">
+    **EaseInExpo**, **EaseOutExpo**, **EaseInOutExpo**
+    
+    Exponential curves.
+    
+    - Best for: Explosive effects, zoom animations
+    - Extreme acceleration at the end
+  </Tab>
+  <Tab title="Circ">
+    **EaseInCirc**, **EaseOutCirc**, **EaseInOutCirc**
+    
+    Circular curves.
+    
+    - Best for: Arc-like motion
+    - Sharp acceleration
+  </Tab>
+  <Tab title="Back">
+    **EaseInBack**, **EaseOutBack**, **EaseInOutBack**
+    
+    Overshoots the target before settling.
+    
+    - Best for: Playful, bouncy effects
+    - Creates anticipation
+  </Tab>
+  <Tab title="Elastic">
+    **EaseInElastic**, **EaseOutElastic**, **EaseInOutElastic**, **Elastic(omega)**
+    
+    Spring-like oscillation.
+    
+    - Best for: Bouncy, energetic effects
+    - Can be customized with omega parameter
+  </Tab>
+  <Tab title="Bounce">
+    **EaseInBounce**, **EaseOutBounce**, **EaseInOutBounce**
+    
+    Bouncing ball effect.
+    
+    - Best for: Impact effects
+    - Multiple rebounds
+  </Tab>
+  <Tab title="Special">
+    **Custom(x1, y1, x2, y2)**: Cubic bezier curve with custom control points
+    
+    **Steps(n)**: Step function with n discrete steps
+    
+    - Best for: Unique, specific effects
+    - Full control over animation curve
+  </Tab>
+</Tabs>
+
+### Choosing the Right Easing
 
 <AccordionGroup>
-  <Accordion title="Test at Different Speeds">
-    Use playback rate settings (0.5x, 0.75x, 1.0x) to test difficulty and flow at various speeds.
+  <Accordion title="For Line Movement">
+    - **EaseInOutCubic**: Smooth, natural motion
+    - **EaseInOutQuad**: Gentler alternative
+    - **Linear**: Mechanical, constant-speed movement
   </Accordion>
-  
-  <Accordion title="Watch the Game View">
-    Keep the Game panel open while editing to see immediate visual feedback.
+  <Accordion title="For Rotation">
+    - **EaseInOutCubic**: Smooth spinning
+    - **EaseOutBack**: Playful overshoot
+    - **EaseInOutQuart**: Dramatic, impactful rotation
   </Accordion>
-  
-  <Accordion title="Use Hit Sounds">
-    Enable hit sounds in Settings to hear timing feedback during playback.
+  <Accordion title="For Speed Changes">
+    - **Linear**: Instant, noticeable change
+    - **EaseInQuad**: Gradual acceleration
+    - **Steps(2-4)**: Discrete speed tiers
+  </Accordion>
+  <Accordion title="For Alpha (Fades)">
+    - **Linear**: Clean fade
+    - **EaseInOutSine**: Smooth, natural fade
+    - **EaseOutQuad**: Quick fade-in, gradual fade-out
   </Accordion>
 </AccordionGroup>
 
-## Line Management
-
-### Creating Lines
-
-Add judgment lines strategically:
-- `Ctrl+Shift+N` to create a new line
-- Name lines descriptively
-- Consider line purpose (main, decorative, auxiliary)
-
-### Deleting Lines
-
-Remove lines you no longer need:
-- Select the line in Line List
-- Press `Ctrl+Shift+Backspace`
-- All notes and events on the line are also deleted
-
-<Warning>
-  Deleting a line is a destructive operation. Make sure to save beforehand or verify you have the correct line selected.
-</Warning>
-
-### Line Reordering
-
-The order of lines affects:
-- Rendering order in the game view
-- Timeline display order
-- Export format structure
-
-Reorder lines by dragging them in the Line List panel.
-
-## Project Management
-
-### Autosave System
-
-Phichain includes an intelligent autosave system:
-
-**Features:**
-- Automatic backups to `.backup/` directory
-- Configurable interval and idle delay
-- Maintains multiple backup versions
-- Timestamped backup files
-
-**Configuration** (in Settings panel):
-- **Enabled** - Turn autosave on/off
-- **Interval** - Seconds between autosave checks
-- **Idle delay** - Seconds of inactivity before saving
-- **Max backups** - Number of backups to keep
-
 <Tip>
-  Set a shorter interval (30-60s) for complex projects you're actively developing.
+  Experiment with different easings! Use the Game View to preview how they feel during playback.
 </Tip>
 
-### Manual Saving
+## Complex Line Animations
 
-Always available:
-- `Ctrl+S` to save immediately
-- Save updates both `chart.json` and `meta.json`
-- Status bar `*` indicator clears after save
+### Multi-Event Coordination
 
-### Backup Recovery
+Create sophisticated animations by layering multiple events on the same line.
 
-If you need to recover from a backup:
+<Steps>
+  <Step title="Plan the Animation">
+    Sketch out what you want the line to do:
+    - Move to the right while rotating?
+    - Fade in while scaling up?
+    - Circle motion with speed changes?
+  </Step>
+  <Step title="Create Base Movement">
+    Add the primary motion (e.g., Move events)
+  </Step>
+  <Step title="Add Secondary Effects">
+    Layer Rotate, Alpha, or Size events on top
+  </Step>
+  <Step title="Time Events Carefully">
+    Align event timings for the desired combined effect:
+    - Start all together for synchronized motion
+    - Offset starts for sequential effects
+    - Overlap for transitioning between states
+  </Step>
+  <Step title="Test and Refine">
+    Play back repeatedly, adjusting timings and easings
+  </Step>
+</Steps>
 
-1. Navigate to your project directory
-2. Open the `.backup/` folder
-3. Backups are named with timestamps
-4. Copy a backup to restore it:
-   ```
-   cp .backup/chart_20260304_143022.json chart.json
-   ```
+### Circular Motion Pattern
 
-## Export Options
+To create a line that moves in a circle:
 
-### Official Format Export
-
-Export your chart for use in Phigros:
-
-1. Menu Bar → Export → As Official
-2. Choose export location
-3. Phichain converts to official format
-4. Creates a `.zip` package
-
-<Note>
-  Some Phichain-specific features (like curve notes) may not export perfectly to official format.
-</Note>
-
-### Project Export
-
-Phichain project format is the native format:
-- Full fidelity preservation
-- All editor features supported
-- Directory-based structure
-- Human-readable JSON
-
-## Hotkey Customization
-
-Phichain supports custom hotkey bindings:
-
-1. Hotkeys are stored in `hotkey.yml` in the config directory
-2. Edit the YAML file to customize bindings
-3. Restart the editor to apply changes
-
-**Hotkey format:**
-```yaml
-phichain.place_tap:
-  key: KeyQ
-  modifiers: []
-```
+1. Create a **Move X** event with sine wave values (use multiple events to approximate)
+2. Create a **Move Y** event with cosine wave values (phase-shifted by 90°)
+3. Synchronize the timings perfectly
+4. Use EaseInOutSine for smooth circular motion
 
 <Warning>
-  Invalid hotkey configurations may prevent the editor from starting. Keep a backup of your `hotkey.yml`.
+  The editor doesn't have built-in circular motion. You'll need to manually create the sine/cosine wave pattern with multiple events.
 </Warning>
 
-## Performance Tips
+### Wave Effects
 
-### Large Projects
+Create oscillating motion:
 
-For charts with many notes:
-- Close unused panels to improve performance
-- Reduce timeline zoom when not editing
-- Disable spectrogram overlay if not needed
-- Lower FPS limit in Graphics settings if necessary
+1. Create alternating Move events:
+   - Beat 0-4: Move from 0 to 0.5 (EaseInOutSine)
+   - Beat 4-8: Move from 0.5 to 0 (EaseInOutSine)
+   - Beat 8-12: Move from 0 to -0.5 (EaseInOutSine)
+   - Beat 12-16: Move from -0.5 to 0 (EaseInOutSine)
+2. Repeat the pattern as needed
+3. Combine with rotation for spiral effects
 
-### Smooth Editing
+## Multiple Line Coordination
 
-- Use keyboard shortcuts instead of clicking menus
-- Keep autosave interval reasonable (not too frequent)
-- Work on one section at a time using timeline zoom
+### Master-Detail Pattern
 
-<Card title="Next Steps" icon="keyboard" href="/editor/keyboard-shortcuts">
-  View the complete keyboard shortcuts reference
-</Card>
+Create a main line and several detail lines that follow it:
+
+1. Create a "master" line with primary movement
+2. Create 2-4 "detail" lines
+3. Copy the master's Move events to detail lines
+4. Offset the detail lines spatially (different Y positions)
+5. Add phase-shifted animations (detail lines react slightly after master)
+
+### Symmetrical Lines
+
+Create mirror-image lines for balanced visuals:
+
+1. Create Line A and Line B
+2. Add Move X event to Line A: `0 → 0.5`
+3. Add Move X event to Line B: `0 → -0.5` (opposite direction)
+4. Use identical timings and easings
+5. Place mirrored notes on each line
+
+### Line Handoff
+
+Transition notes smoothly between lines:
+
+1. Line A active with notes (Alpha = 1)
+2. Line B starts invisible (Alpha = 0)
+3. At beat X:
+   - Line A fades out (Alpha: 1 → 0)
+   - Line B fades in (Alpha: 0 → 1)
+   - Position lines at same location during transition
+4. Continue charting on Line B
+
+<Info>
+  Line handoffs create seamless transitions and can make charts feel more dynamic without overwhelming the player.
+</Info>
+
+## Chart Optimization
+
+### Event Consolidation
+
+Reduce event count for better performance:
+
+- **Remove redundant events**: Events that don't change values
+- **Merge sequential events**: Combine events with same value into one
+- **Simplify constant events**: Single constant event instead of multiple short ones
+- **Approximate curves**: Use fewer events with better easing instead of many linear segments
+
+### Note Optimization
+
+- **Consistent spacing**: Keep notes at similar densities to avoid sudden difficulty spikes
+- **Lane utilization**: Spread notes across available lanes
+- **Hand balance**: Consider left/right hand distribution (though less critical than traditional rhythm games)
+
+### Performance Considerations
+
+<Tabs>
+  <Tab title="Event Limits">
+    - Aim for < 1000 events per line when possible
+    - Each event is computed every frame during playback
+    - Complex easing functions cost more than Linear
+  </Tab>
+  <Tab title="Line Limits">
+    - Most devices handle 10-15 lines comfortably
+    - 20+ lines may cause performance issues on older hardware
+    - Consider line visibility (Alpha = 0) to reduce rendering cost
+  </Tab>
+  <Tab title="Note Density">
+    - Sustained 10+ notes per second is very difficult
+    - Peak density can go higher for short bursts
+    - Test playability with the Game View
+  </Tab>
+</Tabs>
+
+## Timeline Settings Deep Dive
+
+### Beat Density
+
+Controls sub-beat division visibility:
+
+- **1/4**: Common for most charts
+- **1/8**: For moderately fast patterns
+- **1/16**: For very fast or swing rhythms
+- **1/32**: For extreme precision
+
+Higher density = smaller snap increments when moving notes with arrow keys.
+
+### Lane Configuration
+
+Set the number of note lanes (columns):
+
+- **3 lanes**: Minimal, for simple charts
+- **5 lanes**: Standard
+- **7-9 lanes**: For complex, dense patterns
+
+Lanes are evenly distributed across the line width.
+
+### Snap Settings
+
+- **Enable Snapping**: Notes/events snap to beat grid
+- **Disable Snapping**: Free placement (use for very specific timings)
+
+<Tip>
+  Toggle snapping on/off in Timeline Settings when you need precise, off-beat placement.
+</Tip>
+
+## Custom Event Techniques
+
+### Stutter Effect
+
+Rapid position changes:
+
+1. Create very short Move events (1/8 or 1/16 beat duration)
+2. Alternate between two positions rapidly
+3. Use Linear or Steps easing
+4. Combine with rotation for chaotic effect
+
+### Perspective Illusion
+
+Simulate 3D depth:
+
+1. Decrease Size as line moves "away" (up on screen)
+2. Increase Speed to maintain note readability
+3. Decrease Alpha slightly for atmospheric depth
+4. Use EaseInOutQuad for natural perspective
+
+### Freeze Frame
+
+Pause line motion during intense sections:
+
+1. Set Speed to 0 (constant event)
+2. Keep notes visible but non-approaching
+3. Add rotation or other effects during freeze
+4. Return Speed to 1+ to resume
+
+## Curve Note Tracks
+
+Curve note tracks allow notes to follow curved paths (advanced feature):
+
+- Create smooth arcs for notes
+- Visualize curved trajectories in Game View
+- More complex than standard notes
+- Use sparingly for emphasis
+
+<Note>
+  Curve note tracks are an advanced feature. Start with standard notes before exploring curves.
+</Note>
+
+## Workflow Tips
+
+### Iterative Design
+
+<Steps>
+  <Step title="Rough Pass">
+    Place notes at approximate timings, focus on rhythm
+  </Step>
+  <Step title="Timing Refinement">
+    Adjust note positions for perfect sync with music
+  </Step>
+  <Step title="Add Basic Events">
+    Simple movement and rotation
+  </Step>
+  <Step title="Polish Events">
+    Add easing, secondary effects, fine-tune values
+  </Step>
+  <Step title="Playtest">
+    Iterate based on feedback and feel
+  </Step>
+</Steps>
+
+### Organization
+
+- **Name lines descriptively**: "Verse Main", "Chorus Top", "Bridge Spin"
+- **Group related events**: Keep Move X/Y events aligned
+- **Document complex patterns**: Add notes in Chart Settings about technique used
+- **Save versions**: Use Save As to create checkpoints
+
+### Testing
+
+- Test frequently during creation
+- Playtest at different skill levels (if possible)
+- Watch for readability issues (overlapping lines, too-fast speed)
+- Verify all notes are hittable (not off-screen or impossible timing)
+
+## Export and Distribution
+
+Once your chart is complete:
+
+<Steps>
+  <Step title="Final Save">
+    Save your project (`Ctrl+S`)
+  </Step>
+  <Step title="Export">
+    Use File > Export to create distribution files
+  </Step>
+  <Step title="Test Exported Chart">
+    Verify the exported chart works correctly
+  </Step>
+  <Step title="Package Assets">
+    Include audio, illustration, and chart files
+  </Step>
+</Steps>
+
+For CLI-based export options, see the [Converter Tool](/tools/converter) documentation.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Keyboard Shortcuts" icon="keyboard" href="/editor/keyboard-shortcuts">
+    Complete reference of all hotkeys for maximum efficiency
+  </Card>
+  <Card title="CLI Tools" icon="terminal" href="/tools/converter">
+    Learn about command-line tools for batch operations
+  </Card>
+</CardGroup>

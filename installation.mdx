@@ -1,176 +1,262 @@
 ---
 title: Installation
-description: Download and install Phichain on your system
+description: Download and install Phichain on Windows, Linux, or macOS
 ---
 
-This guide will walk you through downloading and installing Phichain on your computer.
+## Download from GitHub Releases
 
-## System requirements
-
-Before installing Phichain, ensure your system meets these requirements:
-
-### Operating systems
-
-- **Windows**: Windows 10 or later (64-bit)
-- **Linux**: Most modern distributions with X11 support
-- **macOS**: Support may vary (check releases)
-
-### Hardware
-
-- **Graphics**: GPU with OpenGL 3.3+ or WebGL2 support
-- **Memory**: At least 4GB RAM recommended
-- **Storage**: 200MB+ free disk space
-
-<Note>
-  Phichain is built with Bevy engine and uses wgpu for rendering, providing good performance on modern systems.
-</Note>
-
-## Download from releases
-
-Phichain distributes pre-built binaries through GitHub releases:
+The easiest way to get started with Phichain is to download pre-built binaries from GitHub Releases.
 
 <Steps>
-  <Step title="Navigate to releases">
-    Visit the [Phichain releases page](https://github.com/Ivan-1F/phichain/releases) on GitHub.
+  <Step title="Visit the Releases Page">
+    Navigate to the [Phichain Releases](https://github.com/ivan-1f/phichain/releases) page on GitHub.
   </Step>
   
-  <Step title="Choose your version">
-    Download the latest stable release or a beta version if you want to test new features.
-    
-    <Warning>
-      Beta versions may contain bugs and incomplete features. Use stable releases for production work.
-    </Warning>
+  <Step title="Download for Your Platform">
+    Choose the appropriate build for your system:
+    - **Windows (x64)**: `phichain-v*-x86_64-pc-windows-msvc.zip`
+    - **Windows (ARM64)**: `phichain-v*-aarch64-pc-windows-msvc.zip`
+    - **Linux (x64)**: `phichain-v*-x86_64-unknown-linux-gnu.zip`
+    - **macOS (Intel)**: `phichain-v*-x86_64-apple-darwin.zip`
+    - **macOS (Apple Silicon)**: `phichain-v*-aarch64-apple-darwin.zip`
   </Step>
   
-  <Step title="Download for your platform">
-    Select the appropriate build for your operating system:
-    
-    - Windows: `phichain-windows-x86_64.zip`
-    - Linux: `phichain-linux-x86_64.tar.gz`
-    - macOS: `phichain-macos-*.dmg` (if available)
+  <Step title="Extract the Archive">
+    Extract the downloaded `.zip` file to a location of your choice. The archive contains:
+    - `phichain` / `phichain.exe` - Main editor executable
+    - `phichain-converter` / `phichain-converter.exe` - Format conversion tool
+    - `phichain-renderer` / `phichain-renderer.exe` - Rendering utilities
+    - `assets/` - Required resource files
+    - `lang/` - Localization files
+    - `start.bat` - Windows launcher script (Windows only)
   </Step>
   
-  <Step title="Extract the archive">
-    Extract the downloaded file to a location of your choice.
-    
-    On Windows, you can right-click and select "Extract All".
-    
-    On Linux:
-    ```bash
-    tar -xzf phichain-linux-x86_64.tar.gz
-    ```
+  <Step title="Launch Phichain">
+    Run the editor:
+    - **Windows**: Double-click `start.bat` or run `phichain.exe`
+    - **Linux/macOS**: Run `./phichain` from a terminal
   </Step>
 </Steps>
 
-## First launch
+## System Requirements
 
-After extracting Phichain, you can launch the application:
+### Minimum Requirements
 
-### Windows
+- **OS**: Windows 10+, Ubuntu 20.04+, macOS 10.15+
+- **CPU**: x86_64 or ARM64 processor
+- **RAM**: 4 GB
+- **Graphics**: GPU with Vulkan/Metal/DirectX 12 support
+- **Storage**: 200 MB available space
 
-1. Navigate to the extracted folder
-2. Double-click `phichain.exe` to launch the editor
-3. On first launch, Windows may show a security warning. Click "More info" then "Run anyway"
+### Recommended Requirements
 
-### Linux
+- **OS**: Windows 11, Ubuntu 22.04+, macOS 12+
+- **RAM**: 8 GB or more
+- **Graphics**: Dedicated GPU for smooth rendering of complex charts
+- **Display**: 1920x1080 or higher resolution
 
-1. Open a terminal in the extracted directory
-2. Make the binary executable (if needed):
-   ```bash
-   chmod +x phichain
-   ```
-3. Run the application:
-   ```bash
-   ./phichain
-   ```
+### Graphics Backend
 
-<Note>
-  On Linux, ensure you have required graphics drivers installed for proper GPU acceleration.
-</Note>
+Phichain uses the Bevy game engine with WGPU for rendering:
+- **Windows**: DirectX 12 (default), Vulkan
+- **Linux**: Vulkan
+- **macOS**: Metal
 
-## Initial setup
+On Windows, the `start.bat` script sets `WGPU_BACKEND=dx12` for optimal compatibility.
 
-When you first launch Phichain, you'll see the home screen:
+## Building from Source
 
-<Steps>
-  <Step title="Select your language">
-    Phichain supports English, Chinese (Simplified), and Japanese. Choose your preferred language from the dropdown.
-  </Step>
-  
-  <Step title="Configure settings (optional)">
-    Click the settings icon to customize:
-    
-    - Graphics quality and rendering options
-    - Audio settings and hit sounds
-    - Hotkey bindings
-    - Autosave interval
-    - Game preview settings
-  </Step>
-  
-  <Step title="Ready to create">
-    You're now ready to create your first chart! Click "Create Project" to begin.
-  </Step>
-</Steps>
+For developers or users who want the latest features, you can build Phichain from source.
 
-## Building from source
-
-If you prefer to build Phichain from source or want to contribute to development:
+### Prerequisites
 
 <Steps>
   <Step title="Install Rust">
-    Install Rust and Cargo from [rustup.rs](https://rustup.rs/)
-  </Step>
-  
-  <Step title="Clone the repository">
+    Install the Rust toolchain from [rustup.rs](https://rustup.rs/):
     ```bash
-    git clone https://github.com/Ivan-1F/phichain.git
-    cd phichain
-    ```
-  </Step>
-  
-  <Step title="Build the editor">
-    ```bash
-    cargo build --release -p phichain
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
     ```
     
-    The compiled binary will be in `target/release/phichain`
+    Verify installation:
+    ```bash
+    rustc --version
+    cargo --version
+    ```
   </Step>
   
-  <Step title="Run the editor">
+  <Step title="Install System Dependencies">
+    **Linux (Ubuntu/Debian)**:
     ```bash
-    cargo run --release -p phichain
+    sudo apt-get update
+    sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0
+    sudo apt-get install -y libwayland-dev libxkbcommon-dev
+    ```
+    
+    **macOS**:
+    No additional dependencies required - Xcode Command Line Tools should be sufficient.
+    
+    **Windows**:
+    No additional dependencies required - MSVC toolchain is used.
+  </Step>
+  
+  <Step title="Clone the Repository">
+    ```bash
+    git clone https://github.com/ivan-1f/phichain.git
+    cd phichain
     ```
   </Step>
 </Steps>
 
+### Build Commands
+
+<CodeGroup>
+```bash Development Build
+# Build all crates in development mode (faster compile, slower runtime)
+cargo build
+```
+
+```bash Release Build
+# Build optimized binaries (slower compile, faster runtime)
+cargo build --release
+```
+
+```bash Build Specific Crate
+# Build only the editor
+cargo build -p phichain --release
+
+# Build only the converter
+cargo build -p phichain-converter --release
+
+# Build only the renderer
+cargo build -p phichain-renderer --release
+```
+
+```bash Run Without Installing
+# Run the editor directly
+cargo run -p phichain --release
+```
+</CodeGroup>
+
+### Build Output
+
+Compiled binaries are located in:
+- **Debug builds**: `target/debug/`
+- **Release builds**: `target/release/`
+
 <Note>
-  Building from source requires a stable Rust toolchain (1.70+) and may take several minutes on first build.
+  Release builds are significantly faster at runtime and recommended for actual chart editing. Development builds are primarily useful for debugging.
 </Note>
+
+## Platform-Specific Instructions
+
+### Windows
+
+1. Extract the downloaded archive
+2. Run `start.bat` to launch with optimal settings:
+   ```batch
+   @echo off
+   set RUST_BACKTRACE=1
+   set WGPU_BACKEND=dx12
+   phichain.exe
+   pause
+   ```
+
+The batch script sets:
+- `RUST_BACKTRACE=1` - Enable error backtraces for debugging
+- `WGPU_BACKEND=dx12` - Use DirectX 12 backend
+
+### Linux
+
+1. Extract the archive: `unzip phichain-v*.zip`
+2. Make the binary executable: `chmod +x phichain`
+3. Run: `./phichain`
+
+<Note>
+  On Linux, ensure your GPU drivers support Vulkan. For integrated Intel GPUs, you may need to install `mesa-vulkan-drivers`.
+</Note>
+
+### macOS
+
+1. Extract the archive
+2. Make the binary executable: `chmod +x phichain`
+3. Run: `./phichain`
+
+<Warning>
+  On macOS, you may need to allow the application in System Preferences > Security & Privacy if you see a gatekeeper warning.
+</Warning>
 
 ## Troubleshooting
 
-### Application won't start
+### "Failed to create window" or Graphics Errors
 
-- Ensure your graphics drivers are up to date
-- Check that your GPU supports OpenGL 3.3 or newer
-- Try running from terminal/command prompt to see error messages
+**Cause**: GPU drivers or graphics backend issues
 
-### Graphics issues
-
+**Solutions**:
 - Update your GPU drivers to the latest version
-- Try adjusting graphics settings in the editor preferences
-- On Linux, ensure proper Vulkan or OpenGL support is installed
+- On Windows, try setting `WGPU_BACKEND=vulkan` instead of `dx12`
+- Verify your GPU supports the required graphics API (Vulkan/Metal/DX12)
 
-### Audio not working
+### "Failed to load assets"
 
-- Check system audio settings and ensure audio device is enabled
-- Verify audio file formats are supported (MP3, OGG, FLAC, WAV)
-- Try adjusting audio settings in Phichain preferences
+**Cause**: Missing or incorrectly placed asset files
 
-## Next steps
+**Solution**: Ensure the `assets/` and `lang/` directories are in the same location as the executable:
+```
+phichain/
+├── phichain(.exe)
+├── assets/
+│   ├── audio/
+│   └── image/
+└── lang/
+    ├── en_us/
+    └── zh_cn/
+```
 
-Now that you have Phichain installed, learn how to create your first chart:
+### Audio Playback Issues
 
-<Card title="Quickstart guide" icon="rocket" href="/quickstart">
-  Follow the quickstart tutorial to create your first chart in minutes
+**Cause**: Missing audio system dependencies or unsupported format
+
+**Solutions**:
+- **Linux**: Install ALSA libraries: `sudo apt-get install libasound2-dev`
+- Ensure your audio file is in a supported format (WAV, MP3, OGG, FLAC)
+- Check system audio output is not muted or used by another application
+
+### Build Errors: "linker error" or "missing library"
+
+**Cause**: Missing system development dependencies
+
+**Solution**: Install all required dependencies for your platform (see Building from Source section)
+
+### Performance Issues
+
+**Solutions**:
+- Use release builds instead of debug builds
+- Close other GPU-intensive applications
+- Reduce the number of visible notes by zooming into smaller timeline sections
+- Check if integrated graphics is being used instead of dedicated GPU
+
+### Linux-Specific: X11/Wayland Issues
+
+**Cause**: Display server compatibility
+
+**Solutions**:
+- If using Wayland, try forcing X11: `GDK_BACKEND=x11 ./phichain`
+- Install both X11 and Wayland support libraries
+
+## Version Notes
+
+Phichain uses semantic versioning. The current version can be found in `phichain-editor/Cargo.toml`:
+```toml
+[package]
+name = "phichain"
+version = "1.0.0-beta.5"
+```
+
+- **Dev builds** include build numbers: `1.0.0-beta.5+build.123`
+- **Release builds** use clean version tags: `1.0.0-beta.5`
+
+## Next Steps
+
+<Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+  Learn how to create your first chart with Phichain
 </Card>

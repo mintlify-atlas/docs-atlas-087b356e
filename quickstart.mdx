@@ -3,188 +3,394 @@ title: Quickstart
 description: Create your first Phigros chart with Phichain in minutes
 ---
 
-This guide will walk you through creating your first chart in Phichain, from launching the editor to exporting your finished work.
+This guide will walk you through creating your first chart in Phichain, from launching the editor to saving your work.
 
 ## Prerequisites
 
-Before you begin, make sure you have:
-- Phichain installed (see [Installation](/installation))
-- An audio file for your chart (MP3, OGG, FLAC, or WAV format)
-- Basic understanding of rhythm game charting concepts
+Before starting, ensure you have:
+- Phichain installed on your system (see [Installation](/installation))
+- An audio file for your chart (WAV, MP3, OGG, or FLAC format)
+- Optional: An illustration image (PNG or JPG format)
 
-## Create a new project
-
-<Steps>
-  <Step title="Launch Phichain">
-    Open the Phichain editor by running the executable. On first launch, you'll be prompted to select your preferred language.
-  </Step>
-  
-  <Step title="Start a new project">
-    Click **New Project** from the home screen. Fill in the project metadata:
-    - **Name**: Your chart's title
-    - **Composer**: Music artist name
-    - **Charter**: Your name
-    - **Level**: Difficulty rating
-    - **Music File**: Browse and select your audio file
-    - **Illustration** (optional): Cover art for your chart
-  </Step>
-  
-  <Step title="Configure initial settings">
-    Set your chart's BPM (beats per minute) in the **BPM List** panel. You can add multiple BPM points if your song has tempo changes.
-  </Step>
-</Steps>
-
-## Understanding the interface
-
-The Phichain editor is organized into several key areas:
-
-<CardGroup cols={2}>
-  <Card title="Timeline" icon="timeline">
-    The main editing area where you place and edit notes
-  </Card>
-  <Card title="Game Preview" icon="gamepad">
-    Real-time playback view to test your chart
-  </Card>
-  <Card title="Inspector" icon="sliders">
-    Property editor for selected notes and events
-  </Card>
-  <Card title="Line List" icon="list">
-    Manage judgment lines and switch between them
-  </Card>
-</CardGroup>
-
-See the [Interface Guide](/editor/interface) for detailed information about each panel.
-
-## Add your first notes
+## Step 1: Launch the Editor
 
 <Steps>
-  <Step title="Select a judgment line">
-    In the **Line List** panel, ensure Line 1 is selected. You can switch between lines using **Ctrl+1** through **Ctrl+9**.
-  </Step>
-  
-  <Step title="Place notes on the timeline">
-    Use the following hotkeys to place different note types:
-    - **Q**: Tap note
-    - **W**: Drag note
-    - **E**: Hold note
-    - **R**: Flick note
+  <Step title="Start Phichain">
+    Launch Phichain using your platform's method:
     
-    Click on the timeline at the desired beat position to place the note.
+    <CodeGroup>
+    ```bash Windows
+    # Run start.bat or double-click it
+start.bat
+    ```
+    
+    ```bash Linux
+    ./phichain
+    ```
+    
+    ```bash macOS
+    ./phichain
+    ```
+    </CodeGroup>
+    
+    The home screen will appear, showing recent projects and options to create or open projects.
   </Step>
   
-  <Step title="Adjust note position">
-    - Use **Arrow Keys** to move selected notes
-    - Hold **Shift** for fine adjustments
-    - Drag notes horizontally to change their x-position
-    - Toggle above/below line with **F**
-  </Step>
-  
-  <Step title="Create hold notes">
-    For hold notes:
-    1. Place the note with **E**
-    2. Hold **Alt** and drag down to extend the hold duration
-    3. Release to set the length
+  <Step title="Choose Your Language">
+    If needed, select your preferred language from the language selector:
+    - **English** (en_us)
+    - **中文** (zh_cn)
+    
+    The editor supports full internationalization through the `rust-i18n` system.
   </Step>
 </Steps>
 
-<Tip>
-Enable beat snapping in **Timeline Settings** to align notes to grid positions automatically.
-</Tip>
-
-## Preview your chart
+## Step 2: Create a New Project
 
 <Steps>
-  <Step title="Open the game panel">
-    Click the **Game** tab or press **Space** to toggle playback.
+  <Step title="Click 'Create Project'">
+    On the home screen, click the **Create Project** button to open the project creation dialog.
   </Step>
   
-  <Step title="Play through your chart">
-    The chart will play from the current timeline position. Use:
-    - **Space**: Play/pause
-    - **[**: Jump to previous beat
-    - **]**: Jump to next beat
+  <Step title="Fill in Project Metadata">
+    Enter information about your chart:
+    
+    ```rust
+    pub struct ProjectMeta {
+        pub composer: String,    // Music composer/artist name
+        pub charter: String,     // Your name as charter
+        pub illustrator: String, // Illustration artist name
+        pub name: String,        // Song/chart name
+        pub level: String,       // Difficulty level (e.g., "EZ 5", "HD 12", "IN 15")
+    }
+    ```
+    
+    Example:
+    - **Name**: My First Chart
+    - **Composer**: Artist Name
+    - **Charter**: Your Name
+    - **Illustrator**: Artist Name
+    - **Level**: HD 10
   </Step>
   
-  <Step title="Adjust as needed">
-    Return to the timeline to make adjustments based on your playthrough.
+  <Step title="Select Audio File">
+    Click **Select Music** and choose your audio file. Supported formats:
+    - `.wav` - Uncompressed audio (recommended for best quality)
+    - `.mp3` - Compressed audio
+    - `.ogg` - Ogg Vorbis compressed audio
+    - `.flac` - Lossless compressed audio
+    
+    The file must be named `music.*` with one of the above extensions when saved to the project directory.
+  </Step>
+  
+  <Step title="Select Illustration (Optional)">
+    Click **Select Illustration** and choose a background image:
+    - `.png` - PNG image (supports transparency)
+    - `.jpg` / `.jpeg` - JPEG image
+    
+    The file will be saved as `illustration.*` in the project directory.
+  </Step>
+  
+  <Step title="Choose Project Location">
+    Select a folder where your project will be created. The project structure will be:
+    
+    ```
+    my-project/
+    ├── chart.json         # Chart data (notes, lines, events)
+    ├── meta.json          # Project metadata
+    ├── music.wav          # Audio file
+    └── illustration.png   # Background image (optional)
+    ```
   </Step>
 </Steps>
 
-## Save your work
+## Step 3: Understanding the Interface
 
-Phichain includes autosave functionality, but you should also save manually:
+Once your project loads, you'll see the main editor interface:
 
-<CodeGroup>
-```text Hotkey
-Ctrl+S
-```
+### Layout Overview
 
-```text Menu
-File > Save Project
-```
-</CodeGroup>
+- **Top Bar**: Menu, action buttons, and quick settings
+- **Timeline Panel** (bottom): Horizontal timeline showing notes and events over time
+- **Inspector Panel** (right): Properties and settings for selected objects
+- **Game Preview** (center): Visual preview of your chart during playback
+- **Line List Panel** (left): List of judgment lines in your chart
+- **Action Panel**: Undo/redo, copy/paste, and other editing actions
 
-Your project is saved as a `.phichain` file along with associated assets in the project directory.
+### Key UI Components
 
-## Export to official format
+<Tabs>
+  <Tab title="Timeline">
+    The timeline shows your chart's content horizontally:
+    - **X-axis**: Time (measured in beats)
+    - **Each row**: A judgment line and its notes
+    - **Note types**: Visualized with different colors and shapes
+    
+    Controls:
+    - **Scroll**: Pan horizontally through time
+    - **Ctrl + Scroll**: Zoom in/out on timeline
+    - **Click**: Select notes or events
+    - **Drag**: Move notes
+  </Tab>
+  
+  <Tab title="Inspector">
+    Shows detailed properties of selected objects:
+    - **Note properties**: Position, beat, kind (Tap/Drag/Hold/Flick)
+    - **Line properties**: Movement, rotation, opacity events
+    - **BPM settings**: Tempo changes throughout the song
+    
+    Edit values by clicking and typing or using sliders.
+  </Tab>
+  
+  <Tab title="Line List">
+    Manages judgment lines in your chart:
+    - Add new lines with the **+** button
+    - Select lines to view their notes in the timeline
+    - Rename lines for organization
+    - Toggle line visibility
+  </Tab>
+</Tabs>
 
-When you're ready to share your chart:
+### Playback Controls
+
+- **Spacebar**: Play/pause
+- **Timeline scrubbing**: Click or drag the playhead
+- **Metronome**: Enable in settings for beat timing assistance
+- **Playback speed**: Adjust for easier editing
+
+## Step 4: Adding Your First Notes
 
 <Steps>
-  <Step title="Open export dialog">
-    Go to **Export > Export Official Chart** or press **Ctrl+E**.
+  <Step title="Ensure BPM is Set">
+    Before adding notes, verify the BPM (beats per minute) matches your song:
+    
+    1. Open the **BPM List** tab
+    2. Set the initial BPM (default is usually 120)
+    3. Add BPM changes if your song has tempo variations
+    
+    <Note>
+      Accurate BPM is crucial for proper beat alignment. Use a BPM detection tool or the song's metadata if you're unsure.
+    </Note>
   </Step>
   
-  <Step title="Configure export settings">
-    Choose output location and verify chart metadata.
+  <Step title="Select a Judgment Line">
+    Click on a line in the **Line List** panel. The default project includes one line to start with.
   </Step>
   
-  <Step title="Export">
-    Click **Export** to generate a `chart.zip` file compatible with official Phigros format.
+  <Step title="Add Notes to the Timeline">
+    Click in the timeline where you want to add a note:
+    
+    ```rust
+    pub enum NoteKind {
+        Tap,                          // Single tap note
+        Drag,                         // Drag note (slides)
+        Hold { hold_beat: Beat },     // Hold note with duration
+        Flick,                        // Flick note
+    }
+    ```
+    
+    **Adding notes**:
+    - Default click adds a **Tap** note
+    - Change note type in the Inspector after placing
+    - For **Hold** notes, specify the hold duration in beats
+  </Step>
+  
+  <Step title="Adjust Note Properties">
+    Select a note and modify in the Inspector:
+    - **Beat**: Precise timing position
+    - **Position**: Horizontal position on the judgment line (-infinity to +infinity)
+    - **Kind**: Change between Tap, Drag, Hold, and Flick
+    - **Hold Duration**: For Hold notes only
+  </Step>
+  
+  <Step title="Add More Lines (Optional)">
+    For more complex charts:
+    1. Click **+** in the Line List to add a new judgment line
+    2. Each line can have its own notes and movement patterns
+    3. Lines can move, rotate, and change opacity independently
   </Step>
 </Steps>
 
-## Common keyboard shortcuts
+## Step 5: Adding Line Movements
 
-Here are essential shortcuts to speed up your workflow:
+Make your chart dynamic by animating judgment lines:
 
-| Shortcut | Action |
-|----------|--------|
-| **Ctrl+S** | Save project |
-| **Ctrl+Z** | Undo |
-| **Ctrl+Shift+Z** | Redo |
-| **Ctrl+C** | Copy selected notes |
-| **Ctrl+V** | Paste notes |
-| **Ctrl+X** | Cut notes |
-| **Delete** | Delete selected notes |
-| **Q/W/E/R** | Place Tap/Drag/Hold/Flick notes |
-| **Arrow Keys** | Move selected notes |
-| **Space** | Play/pause |
-| **Ctrl+1-9** | Switch between lines |
+<Steps>
+  <Step title="Select a Line">
+    Click a line in the Line List to select it.
+  </Step>
+  
+  <Step title="Add Line Events">
+    In the timeline or Inspector, add events:
+    
+    ```rust
+    pub enum LineEvent {
+        Position,   // Move the line's position
+        Rotation,   // Rotate the line
+        Opacity,    // Change line transparency
+        Speed,      // Change note scroll speed
+    }
+    ```
+    
+    Each event has:
+    - **Start/End Beat**: When the animation begins and ends
+    - **Start/End Value**: Animation values
+    - **Easing**: Animation curve (linear, ease-in, ease-out, etc.)
+  </Step>
+  
+  <Step title="Preview Movement">
+    Press **Spacebar** to play and watch your line animations in the game preview.
+  </Step>
+</Steps>
 
-See [Keyboard Shortcuts](/editor/keyboard-shortcuts) for the complete reference.
+## Step 6: Testing Your Chart
 
-## Next steps
+<Steps>
+  <Step title="Open Game Tab">
+    Switch to the **Game** tab to see a full playback simulation.
+  </Step>
+  
+  <Step title="Play Through Your Chart">
+    - Press **Spacebar** to start playback
+    - Watch note timing and line movements
+    - Check for any visual or timing issues
+  </Step>
+  
+  <Step title="Adjust Playback Settings">
+    Fine-tune the preview:
+    - Enable **Hit Sounds** for audio feedback
+    - Adjust **Note Speed** for visibility testing
+    - Use **Metronome** to verify beat alignment
+  </Step>
+</Steps>
+
+## Step 7: Saving Your Project
+
+<Steps>
+  <Step title="Save with Hotkey">
+    Press **Ctrl+S** (Windows/Linux) or **Cmd+S** (macOS) to save your project.
+    
+    ```rust
+    // Phichain saves two files:
+    // 1. chart.json - All chart data
+    // 2. meta.json - Project metadata
+    
+    let chart = serialize_chart(chart_params, line_params);
+    std::fs::write(project.path.chart_path(), serde_json::to_string(&chart)?)?;
+    std::fs::write(project.path.meta_path(), serde_json::to_string(&project.meta)?)?;
+    ```
+  </Step>
+  
+  <Step title="Verify Save Success">
+    Check for a success notification in the bottom-right corner. The project folder now contains:
+    - `chart.json` - Your chart data
+    - `meta.json` - Updated metadata
+  </Step>
+  
+  <Step title="Auto-Save (Optional)">
+    Phichain includes an auto-save feature to prevent data loss. Check settings to enable/configure auto-save intervals.
+  </Step>
+</Steps>
+
+## Step 8: Exporting Your Chart
+
+When ready to share or use your chart:
+
+<Steps>
+  <Step title="Export from Editor">
+    Use the **Export** functionality in the editor to prepare your chart for distribution.
+  </Step>
+  
+  <Step title="Convert Formats (Optional)">
+    Use `phichain-converter` to convert between formats:
+    
+    ```bash
+    # Convert from official format to RPE format
+    phichain-converter --input chart.json --output chart.rpe
+    ```
+    
+    Supported formats:
+    - **Official Phigros** (`.json`)
+    - **RPE** (Re:PhiEdit format)
+  </Step>
+</Steps>
+
+## Quick Tips
+
+<AccordionGroup>
+  <Accordion title="Keyboard Shortcuts">
+    Essential hotkeys for efficient editing:
+    - **Ctrl+S**: Save project
+    - **Ctrl+W**: Close project
+    - **Ctrl+Z**: Undo
+    - **Ctrl+Y**: Redo
+    - **Spacebar**: Play/pause
+    - **Ctrl+Plus/Minus**: Zoom timeline
+    - **Delete**: Delete selected notes
+  </Accordion>
+  
+  <Accordion title="Beat Alignment">
+    For precise note placement:
+    - Enable **Grid Snap** to align notes to beats
+    - Use the **Metronome** to hear beat timing
+    - Zoom in on the timeline for fine adjustments
+    - Check the beat counter in the timeline header
+  </Accordion>
+  
+  <Accordion title="Selection and Editing">
+    Efficiently edit multiple notes:
+    - **Click**: Select single note
+    - **Ctrl+Click**: Add to selection
+    - **Drag box**: Select multiple notes
+    - **Ctrl+C/V**: Copy and paste selections
+  </Accordion>
+  
+  <Accordion title="Performance">
+    If the editor feels slow:
+    - Use release builds instead of debug builds
+    - Close unused tabs in the editor
+    - Reduce visible timeline range by zooming in
+    - Disable unnecessary visual effects in settings
+  </Accordion>
+</AccordionGroup>
+
+## Common Pitfalls
+
+<Warning>
+  **Incorrect BPM**: The most common mistake! Always verify your BPM settings match the song. Incorrect BPM will cause all notes to be misaligned.
+</Warning>
+
+<Warning>
+  **Missing Files**: Ensure `music.*` and optional `illustration.*` files remain in the project directory. Moving or renaming them will break the project.
+</Warning>
+
+<Note>
+  **Auto-generated Files**: Don't manually edit `chart.json` or `meta.json` unless you understand the format. Always use the editor for modifications.
+</Note>
+
+## Next Steps
+
+Now that you've created your first chart, explore more advanced features:
 
 <CardGroup cols={2}>
-  <Card title="Learn basic charting" icon="graduation-cap" href="/editor/basic-charting">
-    Master the fundamentals of chart creation
+  <Card title="Editor Guide" icon="pen" href="/editor/overview">
+    Learn advanced editing techniques and workflows
   </Card>
-  <Card title="Explore advanced features" icon="wand-magic-sparkles" href="/editor/advanced-features">
-    Discover events, easing, and curve notes
+  <Card title="Chart Format" icon="file-code" href="/formats/phichain">
+    Understand the chart.json structure and data format
   </Card>
-  <Card title="Understand chart formats" icon="file-code" href="/formats/overview">
-    Learn about different chart format types
+  <Card title="Line Events" icon="timeline" href="/api/components/event">
+    Master complex line animations and movements
   </Card>
-  <Card title="Use CLI tools" icon="terminal" href="/tools/converter">
-    Convert charts with command-line utilities
+  <Card title="Export & Share" icon="share" href="/tools/converter">
+    Prepare your charts for distribution and playback
   </Card>
 </CardGroup>
 
-## Getting help
+## Getting Help
 
 If you encounter issues or have questions:
 
-- Join the [Discord community](https://phicha.in/discord)
-- Join the [QQ Group](https://phicha.in/qq) (中文支持)
-- Report bugs on [GitHub Issues](https://github.com/ivan-1f/phichain/issues)
+- **Discord**: [discord.gg/ESUwcdMBPv](https://phicha.in/discord)
+- **QQ Group**: [768476938](https://phicha.in/qq)
+- **GitHub Issues**: [Report bugs or request features](https://github.com/ivan-1f/phichain/issues)

@@ -1,112 +1,201 @@
 ---
 title: Chart Format Overview
-description: Understanding the different chart formats in Phichain and when to use each
+description: Understanding Phichain's multi-format chart support and conversion capabilities
 ---
 
-Phichain supports multiple chart formats to provide flexibility and compatibility with different tools and workflows. Each format serves a specific purpose in the charting ecosystem.
+Phichain supports multiple chart formats, enabling seamless conversion between different Phigros charting ecosystems. Each format has its own strengths and use cases.
 
-## Available Formats
-
-Phichain works with four distinct chart formats:
+## Supported Formats
 
 <CardGroup cols={2}>
-  <Card title="Phichain Native" icon="link" href="/formats/phichain">
-    The primary editing format with advanced features
+  <Card title="Phichain" icon="file-code" href="/formats/phichain">
+    Native format with advanced features and full toolchain support
   </Card>
-  <Card title="Official Phigros" icon="gamepad" href="/formats/official">
-    Official game format for compatibility
+  <Card title="Official" icon="gamepad" href="/formats/official">
+    Official Phigros format for game compatibility
   </Card>
-  <Card title="RPE Format" icon="edit" href="/formats/rpe">
-    Re:PhiEdit format for community tools
+  <Card title="RPE" icon="pencil" href="/formats/rpe">
+    Re:PhiEdit format with enhanced easing support
   </Card>
-  <Card title="Primitive" icon="code" href="/formats/primitive">
-    Internal representation for conversions
+  <Card title="Primitive" icon="cube" href="/formats/primitive">
+    Internal intermediate representation
   </Card>
 </CardGroup>
 
-## Why Multiple Formats?
+## Format Comparison
 
-Different formats exist for several reasons:
+| Feature | Phichain | Official | RPE | Primitive |
+|---------|----------|----------|-----|------------|
+| **File Extension** | `.json` | `.json` | `.json` | `.json` |
+| **Easing Support** | Full | Linear only | Full | Full |
+| **BPM Changes** | Multiple | Single per line | Multiple | Multiple |
+| **Child Lines** | Yes | No | Partial | No |
+| **Curve Notes** | Yes | No | No | No |
+| **Game Compatible** | No | Yes | Via conversion | No |
+| **Editor Support** | Phichain Editor | Official | Re:PhiEdit | N/A |
 
-### Compatibility
-The **Official format** ensures charts work in the actual Phigros game, while **RPE format** enables compatibility with popular community editors like Re:PhiEdit.
+## Conversion Flow
 
-### Feature Support
-The **Phichain native format** includes advanced features not available in other formats:
-- Child lines (hierarchical line structures)
-- Curve note tracks
-- Extended metadata
-- Advanced event handling
-
-### Internal Processing
-The **Primitive format** serves as a common intermediate representation:
-- Simplifies conversions between formats
-- Used internally by the compiler and renderer
-- Provides a clean, normalized structure
-
-## Format Conversion Flow
+All format conversions in Phichain go through the **Primitive** format as an intermediate representation:
 
 ```mermaid
 graph LR
-    A[Phichain Native] --> B[Primitive]
-    C[Official] --> B
-    D[RPE] --> B
-    B --> A
-    B --> C
-    B --> D
+    A[Phichain] --> P[Primitive]
+    O[Official] --> P
+    R[RPE] --> P
+    P --> A
+    P --> O
+    P --> R
 ```
 
-All format conversions go through the Primitive format as an intermediate step. This design:
-- Reduces code complexity (N formats instead of N² converters)
-- Ensures consistency across conversions
-- Makes adding new formats easier
+This architecture ensures:
+- Consistent conversion logic
+- Easy addition of new formats
+- Preservation of common features
+- Predictable data transformations
 
-## Choosing a Format
+## When to Use Each Format
 
 <AccordionGroup>
-  <Accordion title="For editing charts">
-    Use **Phichain native format** (`.json` with full features). This preserves all editing metadata and advanced features.
+  <Accordion title="Phichain Format">
+    **Use when:**
+    - Creating charts in Phichain Editor
+    - You need advanced features like child lines or curve notes
+    - Working with complex BPM changes
+    - Collaborating with other Phichain users
+
+    **Advantages:**
+    - Full feature set
+    - Best editor integration
+    - Human-readable structure
+    - Version migration support
   </Accordion>
-  
-  <Accordion title="For testing in Phigros">
-    Convert to **Official format**. This is the only format the actual game can read.
+
+  <Accordion title="Official Format">
+    **Use when:**
+    - Exporting for gameplay in official Phigros
+    - Sharing charts with players
+    - Testing in the actual game
+    - You need maximum compatibility
+
+    **Advantages:**
+    - Direct game compatibility
+    - Widely supported
+    - Well-documented structure
+    - Battle-tested format
+
+    **Limitations:**
+    - Linear easing only (non-linear gets approximated)
+    - Single BPM per line
+    - No advanced features
   </Accordion>
-  
-  <Accordion title="For sharing with Re:PhiEdit users">
-    Export to **RPE format**. This allows others to open your chart in Re:PhiEdit.
+
+  <Accordion title="RPE Format">
+    **Use when:**
+    - Importing charts from Re:PhiEdit
+    - You need easing function support
+    - Working with event layers
+    - Collaborating with RPE users
+
+    **Advantages:**
+    - Rich easing support
+    - Event layer system
+    - Popular in community
+    - Re:PhiEdit compatible
+
+    **Note:** Some RPE features like event layers are flattened during import.
   </Accordion>
-  
-  <Accordion title="For programmatic processing">
-    Use **Primitive format**. This simplified structure is easier to work with programmatically.
+
+  <Accordion title="Primitive Format">
+    **Use when:**
+    - Debugging conversion issues
+    - Writing custom tools
+    - Understanding internal structure
+    - Implementing new format support
+
+    **Advantages:**
+    - Simple, normalized structure
+    - Easy to parse and generate
+    - Core feature set only
+    - Format-agnostic
   </Accordion>
 </AccordionGroup>
 
+## Conversion Examples
+
+<Tabs>
+  <Tab title="CLI">
+    ```bash
+    # Convert Official to Phichain
+    phichain convert official.json phichain.json
+
+    # Convert Phichain to RPE
+    phichain convert chart.json output.rpe.json --format rpe
+
+    # Convert RPE to Official
+    phichain convert input.rpe.json official.json --format official
+    ```
+  </Tab>
+
+  <Tab title="Rust API">
+    ```rust
+    use phichain_chart::format::official::OfficialChart;
+    use phichain_chart::serialization::PhichainChart;
+    use phichain_chart::primitive::Format;
+
+    // Load Official format
+    let official: OfficialChart = serde_json::from_str(&json_str)?;
+
+    // Convert to Primitive, then to Phichain
+    let primitive = official.into_primitive()?;
+    let phichain = PhichainChart::from_primitive(primitive)?;
+
+    // Serialize
+    let output = serde_json::to_string_pretty(&phichain)?;
+    ```
+  </Tab>
+</Tabs>
+
+## Compatibility Notes
+
 <Warning>
-  Converting from Phichain native to other formats may lose some features:
-  - Child lines will be flattened
-  - Curve note tracks will be converted to discrete notes
-  - Some metadata may be lost
+  **Feature Loss During Conversion**
+
+  Converting from feature-rich formats to simpler ones may lose data:
+  - Phichain → Official: Loses child lines, curve notes, non-linear easing
+  - RPE → Official: Event layers are flattened, easing approximated
+  - Any → Primitive: Loses format-specific metadata
+
+  Always keep original files when converting!
 </Warning>
 
-## Format Features Comparison
+<Note>
+  **Easing Approximation**
 
-| Feature | Phichain | Official | RPE | Primitive |
-|---------|----------|----------|-----|----------|
-| Basic notes | ✓ | ✓ | ✓ | ✓ |
-| Line events | ✓ | ✓ | ✓ | ✓ |
-| Easing functions | Full | Linear only | Full | Full |
-| Custom BPM list | ✓ | Single BPM | ✓ | ✓ |
-| Child lines | ✓ | ✗ | ✗ | ✗ |
-| Curve note tracks | ✓ | ✗ | ✗ | ✗ |
-| Event layers | ✗ | ✗ | ✓ | ✗ |
+  When converting non-linear easing to Official format, curves are approximated by breaking them into multiple linear segments (1/32 beat intervals). This maintains visual accuracy while staying compatible.
+</Note>
+
+## Version Migration
+
+Phichain format supports automatic migration between versions:
+
+```rust
+use phichain_chart::migration::migrate;
+use phichain_chart::serialization::PhichainChart;
+
+let mut chart: PhichainChart = serde_json::from_str(&old_json)?;
+let migrated = migrate(chart)?; // Upgrades to latest format
+```
+
+See the [Phichain Format Spec](/formats/phichain) for details on format version changes and migration.
 
 ## Next Steps
 
 <CardGroup cols={2}>
-  <Card title="Phichain Format" icon="file-code" href="/formats/phichain">
-    Learn about the native format structure
+  <Card title="Phichain Format Spec" icon="file-code" href="/formats/phichain">
+    Deep dive into the native format structure
   </Card>
-  <Card title="Format Conversion" icon="arrow-right-arrow-left" href="/guides/conversion">
-    Convert between different formats
+  <Card title="Conversion Tool" icon="arrows-rotate" href="/tools/converter">
+    Learn format conversion workflows
   </Card>
 </CardGroup>

@@ -1,408 +1,582 @@
 ---
 title: Contributing
-description: How to contribute to Phichain, including code style, development workflow, and submitting pull requests
+description: How to contribute to Phichain development
 ---
 
-Thank you for your interest in contributing to Phichain! This guide will help you get started.
+Thank you for your interest in contributing to Phichain! This guide will help you get started with contributing code, reporting bugs, and suggesting features.
 
 ## Getting Started
 
 <Steps>
-  <Step title="Fork and Clone">
+  <Step title="Fork and clone">
     Fork the repository on GitHub and clone your fork:
-
+    
     ```bash
     git clone https://github.com/YOUR_USERNAME/phichain.git
     cd phichain
     ```
   </Step>
-
-  <Step title="Set Up Development Environment">
-    Follow the [Building from Source](/development/building) guide to set up your development environment.
-
-    Verify everything works:
-
+  
+  <Step title="Set up development environment">
+    Follow the [Building guide](/development/building) to set up Rust and dependencies.
+    
     ```bash
+    cargo build
     cargo test
-    cargo run -p phichain
     ```
   </Step>
-
-  <Step title="Create a Branch">
-    Create a new branch for your contribution:
-
+  
+  <Step title="Create a feature branch">
+    Create a branch for your changes:
+    
     ```bash
     git checkout -b feature/your-feature-name
     ```
-
+    
     Use descriptive branch names:
-    - `feature/` - New features
-    - `fix/` - Bug fixes
-    - `docs/` - Documentation changes
-    - `refactor/` - Code refactoring
+    - `feature/add-note-preview`
+    - `fix/timeline-scroll-bug`
+    - `docs/update-installation`
   </Step>
 </Steps>
-
-## Code Style
-
-### Rust Formatting
-
-Phichain follows standard Rust formatting conventions using `rustfmt`.
-
-**Before committing, always run**:
-
-```bash
-cargo fmt --all
-```
-
-<Warning>
-  The CI pipeline will fail if code is not properly formatted. Run `cargo fmt` before pushing.
-</Warning>
-
-### Linting
-
-The project uses Clippy with strict settings. All warnings must be addressed:
-
-```bash
-cargo clippy --all-features --all-targets -- -D warnings
-```
-
-**Common Clippy exceptions**:
-
-The following lints are allowed project-wide (see `phichain-editor/Cargo.toml`):
-
-```toml
-[lints.clippy]
-type_complexity = "allow"      # Bevy systems often have complex types
-too_many_arguments = "allow"   # Bevy systems can have many parameters
-```
-
-### Code Organization
-
-<AccordionGroup>
-  <Accordion title="Module Structure">
-    - Keep modules focused and single-purpose
-    - Use `mod.rs` or `module_name.rs` consistently
-    - Public API should be at the top of `lib.rs`
-    - Re-export important types at crate root
-  </Accordion>
-
-  <Accordion title="Naming Conventions">
-    - `snake_case` for functions, variables, modules
-    - `PascalCase` for types, traits, enums
-    - `SCREAMING_SNAKE_CASE` for constants
-    - Descriptive names over abbreviations
-  </Accordion>
-
-  <Accordion title="Documentation">
-    - Document public APIs with `///` doc comments
-    - Include examples for complex functions
-    - Explain the "why" not just the "what"
-    
-    ```rust
-    /// Compiles a Phichain chart into a primitive chart.
-    ///
-    /// This process:
-    /// 1. Merges child lines into parent lines
-    /// 2. Evaluates curve note tracks into discrete points
-    /// 3. Converts to the primitive format for gameplay
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if the chart contains invalid data.
-    pub fn compile(chart: PhichainChart) -> anyhow::Result<PrimitiveChart> {
-        // ...
-    }
-    ```
-  </Accordion>
-</AccordionGroup>
-
-### Bevy-Specific Guidelines
-
-<Note>
-  Phichain uses Bevy's Entity Component System (ECS). Familiarize yourself with [Bevy's ECS](https://bevyengine.org/learn/book/getting-started/ecs/) if you're new to it.
-</Note>
-
-**System organization**:
-
-```rust
-// Good: Clear, focused system
-fn update_note_positions(
-    time: Res<Time>,
-    mut query: Query<(&mut Transform, &Note)>,
-) {
-    // ...
-}
-
-// Better: With system labels/sets for ordering
-#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
-enum GameSet {
-    Input,
-    Logic,
-    Render,
-}
-```
-
-**Component design**:
-
-```rust
-// Good: Simple, focused components
-#[derive(Component)]
-struct Note {
-    note_type: NoteType,
-    time: f32,
-}
-
-// Use composition over large components
-#[derive(Component)]
-struct Highlighted;
-
-#[derive(Component)]
-struct HitEffect {
-    start_time: f32,
-}
-```
 
 ## Development Workflow
 
 ### Making Changes
 
 <Steps>
-  <Step title="Write Code">
-    Make your changes following the code style guidelines.
-
-    - Keep commits focused and atomic
-    - Write clear commit messages
-    - Test your changes locally
+  <Step title="Write code">
+    Make your changes following the [code style guidelines](#code-style) below.
   </Step>
-
-  <Step title="Add Tests">
-    If you're adding new functionality, include tests:
-
-    ```rust
-    #[cfg(test)]
-    mod tests {
-        use super::*;
-
-        #[test]
-        fn test_your_feature() {
-            // Test implementation
-        }
-    }
-    ```
-
-    Run tests:
+  
+  <Step title="Format code">
+    Format your code with rustfmt:
+    
     ```bash
-    cargo test
-    ```
-  </Step>
-
-  <Step title="Check Code Quality">
-    Before committing, run the quality checks:
-
-    ```bash
-    # Format code
     cargo fmt --all
-
-    # Check for warnings
+    ```
+  </Step>
+  
+  <Step title="Run lints">
+    Check for issues with Clippy:
+    
+    ```bash
     cargo clippy --all-features --all-targets -- -D warnings
-
-    # Run tests
+    ```
+  </Step>
+  
+  <Step title="Run tests">
+    Ensure all tests pass:
+    
+    ```bash
     cargo test
     ```
   </Step>
-
-  <Step title="Commit Changes">
-    Write clear, descriptive commit messages:
-
+  
+  <Step title="Test manually">
+    Run the editor and test your changes:
+    
     ```bash
-    git add .
-    git commit -m "feat: add support for curved hold notes"
+    cargo run -p phichain
     ```
-
-    **Commit message format**:
-    - `feat:` - New feature
-    - `fix:` - Bug fix
-    - `docs:` - Documentation
-    - `refactor:` - Code refactoring
-    - `test:` - Adding tests
-    - `chore:` - Maintenance tasks
   </Step>
 </Steps>
 
-### Testing Your Changes
+### Code Style
 
-<AccordionGroup>
-  <Accordion title="Unit Tests">
-    Test individual functions and modules:
+Phichain follows standard Rust conventions with some project-specific guidelines:
 
-    ```bash
-    cargo test
-    ```
+#### Formatting
 
-    Test specific crate:
-    ```bash
-    cargo test -p phichain-chart
-    ```
-  </Accordion>
+- Use `cargo fmt` for automatic formatting
+- 4 spaces for indentation (never tabs)
+- Maximum line length: 100 characters (flexible)
 
-  <Accordion title="Integration Testing">
-    Test the full application:
+#### Naming Conventions
 
-    ```bash
-    # Test editor
-    cargo run -p phichain
+```rust
+// Types: PascalCase
+struct ChartNote { }
+enum NoteType { }
 
-    # Test converter
-    cargo run -p phichain-converter -- --help
+// Functions and variables: snake_case
+fn calculate_beat_time(beat: Beat) -> f64 { }
+let note_position = calculate_position();
 
-    # Test renderer
-    cargo run -p phichain-renderer -- --help
-    ```
-  </Accordion>
+// Constants: SCREAMING_SNAKE_CASE
+const MAX_NOTES_PER_LINE: usize = 1000;
 
-  <Accordion title="Manual Testing">
-    For UI/UX changes:
-    1. Run the editor and test the feature
-    2. Try different scenarios and edge cases
-    3. Test on different platforms if possible
-    4. Check performance with large charts
-  </Accordion>
-</AccordionGroup>
+// Modules: snake_case
+mod timeline_editor;
+```
 
-## Submitting a Pull Request
+#### Code Organization
+
+- Keep functions focused and small
+- Group related functionality into modules
+- Use `mod.rs` for module public interfaces
+- Document public APIs with doc comments
+
+#### Documentation
+
+Document public APIs using doc comments:
+
+```rust
+/// Calculates the time in seconds for a given beat.
+///
+/// # Arguments
+///
+/// * `beat` - The beat position to convert
+/// * `bpm_list` - The BPM list containing tempo changes
+///
+/// # Returns
+///
+/// Time in seconds from the start of the chart
+pub fn beat_to_time(beat: Beat, bpm_list: &BpmList) -> f64 {
+    // Implementation
+}
+```
+
+#### Bevy-Specific Guidelines
+
+<Note>
+  Certain Clippy lints are allowed in this project due to Bevy patterns.
+</Note>
+
+**Allowed lints:**
+- `type_complexity` - Bevy queries can be complex
+- `too_many_arguments` - Bevy systems often have many parameters
+
+**System naming:**
+```rust
+// Good: descriptive verb-based names
+fn update_note_positions() { }
+fn handle_input_events() { }
+fn render_judgement_lines() { }
+
+// Avoid: vague names
+fn process() { }
+fn update() { }
+```
+
+**Resource and component patterns:**
+```rust
+// Components: data only, no behavior
+#[derive(Component)]
+struct Note {
+    beat: Beat,
+    note_type: NoteType,
+}
+
+// Systems: behavior only, query components
+fn spawn_notes(
+    mut commands: Commands,
+    chart: Res<Chart>,
+    time: Res<GameTime>,
+) {
+    // Implementation
+}
+```
+
+### Testing
+
+Write tests for new functionality:
+
+```rust
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_beat_calculation() {
+        let beat = Beat::new(1, 0, 4);
+        assert_eq!(beat.to_f32(), 1.0);
+    }
+    
+    #[test]
+    fn test_bpm_change() {
+        let mut bpm_list = BpmList::new();
+        bpm_list.add(Beat::zero(), 120.0);
+        assert_eq!(bpm_list.bpm_at(Beat::zero()), 120.0);
+    }
+}
+```
+
+<Warning>
+  All tests must pass before submitting a pull request. The CI will automatically run tests.
+</Warning>
+
+## Commit Guidelines
+
+### Commit Message Format
+
+Use clear, descriptive commit messages:
+
+```
+type: short description (50 chars or less)
+
+Longer explanation if necessary. Wrap at 72 characters.
+Explain what and why, not how.
+
+- Bullet points are okay
+- Use present tense ("add" not "added")
+```
+
+### Commit Types
+
+- `feat:` New feature
+- `fix:` Bug fix
+- `docs:` Documentation changes
+- `style:` Code style changes (formatting, no logic change)
+- `refactor:` Code refactoring
+- `perf:` Performance improvements
+- `test:` Adding or updating tests
+- `chore:` Maintenance tasks, dependency updates
+
+### Examples
+
+<CodeGroup>
+```text Good Examples
+feat: add note preview in timeline
+
+fix: correct beat calculation for negative BPM changes
+
+docs: update building instructions for macOS
+
+refactor: simplify event processing in game engine
+```
+
+```text Avoid
+update stuff
+
+fixed bug
+
+changes
+
+WIP
+```
+</CodeGroup>
+
+### Commit Best Practices
+
+- Make atomic commits (one logical change per commit)
+- Write descriptive messages
+- Reference issues when applicable: `fix: resolve timeline crash (#123)`
+- Keep commits focused and small
+
+## Pull Request Process
 
 <Steps>
-  <Step title="Push Your Branch">
-    Push your changes to your fork:
-
+  <Step title="Ensure quality">
+    Before creating a PR, verify:
+    
+    - [ ] Code is formatted (`cargo fmt --all`)
+    - [ ] Clippy passes (`cargo clippy --all-features --all-targets -- -D warnings`)
+    - [ ] All tests pass (`cargo test`)
+    - [ ] Manual testing completed
+    - [ ] Documentation updated if needed
+  </Step>
+  
+  <Step title="Push your branch">
+    Push your feature branch to your fork:
+    
     ```bash
     git push origin feature/your-feature-name
     ```
   </Step>
-
-  <Step title="Create Pull Request">
-    1. Go to the [Phichain repository](https://github.com/Ivan-1F/phichain)
-    2. Click "Pull requests" → "New pull request"
-    3. Click "compare across forks"
-    4. Select your fork and branch
-    5. Click "Create pull request"
-  </Step>
-
-  <Step title="Fill PR Template">
-    Provide a clear description of your changes:
-
+  
+  <Step title="Create pull request">
+    Create a PR on GitHub with a clear description:
+    
+    **Title**: Clear, concise summary
+    
+    **Description**:
     ```markdown
-    ## Description
-    Brief description of what this PR does
-
+    ## Summary
+    Brief description of changes
+    
     ## Changes
     - Added X feature
     - Fixed Y bug
-    - Refactored Z
-
+    - Updated Z documentation
+    
     ## Testing
-    - [ ] Tested locally
-    - [ ] Added unit tests
-    - [ ] Checked on multiple platforms
-
+    - Tested on Windows/Linux/macOS
+    - Added unit tests for X
+    - Manual testing performed: ...
+    
     ## Screenshots
-    (if applicable)
+    (If applicable)
+    
+    Fixes #123
     ```
   </Step>
-
-  <Step title="Wait for Review">
-    - The maintainers will review your PR
-    - CI checks must pass (formatting, clippy, tests)
-    - Address any feedback or requested changes
+  
+  <Step title="Respond to feedback">
+    Maintainers will review your PR. Address any feedback:
+    
+    - Make requested changes
+    - Push updates to your branch
+    - Respond to comments
     - Be patient and respectful
+  </Step>
+  
+  <Step title="Merge">
+    Once approved, a maintainer will merge your PR. Thank you for contributing!
   </Step>
 </Steps>
 
-<Warning>
-  Make sure your PR:
-  - Passes all CI checks
-  - Has a clear description
-  - Includes tests for new features
-  - Follows the code style guidelines
-</Warning>
+### PR Review Checklist
 
-## Community
+Reviewers will check:
 
-Join the Phichain community:
+- [ ] Code quality and style
+- [ ] Tests are adequate
+- [ ] Documentation is updated
+- [ ] No unnecessary dependencies added
+- [ ] Performance impact considered
+- [ ] Breaking changes documented
+- [ ] Commit history is clean
 
-- **QQ Group**: [768476938](https://phicha.in/qq)
-- **Discord**: [discord.gg/ESUwcdMBPv](https://phicha.in/discord)
-- **GitHub Issues**: [Report bugs or request features](https://github.com/Ivan-1F/phichain/issues)
+## Reporting Bugs
 
-<Note>
-  Don't hesitate to ask questions! The community is friendly and happy to help newcomers.
-</Note>
+### Before Reporting
 
-## Areas for Contribution
+<Steps>
+  <Step title="Check existing issues">
+    Search [existing issues](https://github.com/ivan-1f/phichain/issues) to avoid duplicates.
+  </Step>
+  
+  <Step title="Verify it's a bug">
+    Ensure it's not expected behavior or a configuration issue.
+  </Step>
+  
+  <Step title="Test on latest version">
+    Verify the bug exists in the latest development build.
+  </Step>
+</Steps>
 
-### Good First Issues
+### Bug Report Template
 
-Look for issues labeled `good first issue` on GitHub. These are beginner-friendly tasks.
+Include this information:
 
-### Feature Development
+```markdown
+## Description
+Clear description of the bug
 
-<CardGroup cols={2}>
-  <Card title="Editor Features" icon="pen-to-square">
-    - New editing tools
-    - UI improvements
-    - Keyboard shortcuts
-    - Plugin system
-  </Card>
-  <Card title="Chart Features" icon="music">
-    - New note types
-    - Advanced effects
-    - Animation systems
-    - Format improvements
-  </Card>
-  <Card title="Documentation" icon="book">
-    - User guides
-    - API documentation
-    - Tutorials
-    - Translations
-  </Card>
-  <Card title="Testing" icon="vial">
-    - Unit tests
-    - Integration tests
-    - Bug reports
-    - QA testing
-  </Card>
-</CardGroup>
+## Steps to Reproduce
+1. Open editor
+2. Create new project
+3. Click on timeline
+4. Error occurs
 
-### Internationalization (i18n)
+## Expected Behavior
+What should happen
 
-Phichain supports multiple languages. To add a new language:
+## Actual Behavior
+What actually happens
 
-1. Add locale to `phichain-editor/Cargo.toml`:
-   ```toml
-   [package.metadata.i18n]
-   available-locales = ["en_us", "zh_cn", "your_locale"]
-   ```
+## Environment
+- OS: Windows 11 / Ubuntu 22.04 / macOS 14
+- Phichain version: 1.0.0-beta.5
+- Rust version: 1.75.0
 
-2. Create translation file in `phichain-editor/lang/your_locale/`
+## Logs
+(Attach relevant log output if available)
 
-3. Translate strings using the existing files as reference
+## Screenshots
+(If applicable)
+```
+
+## Suggesting Features
+
+### Feature Request Template
+
+```markdown
+## Problem
+What problem does this feature solve?
+
+## Proposed Solution
+How should it work?
+
+## Alternatives Considered
+Other ways to solve this problem
+
+## Additional Context
+Mockups, examples, or related features
+```
+
+### Discussion First
+
+For major features:
+1. Open a discussion or issue first
+2. Get feedback from maintainers
+3. Discuss implementation approach
+4. Then start coding
 
 ## License
 
-By contributing to Phichain, you agree that your contributions will be licensed under the [GNU Lesser General Public License v3.0](https://github.com/Ivan-1F/phichain/blob/master/LICENSE).
+Phichain is licensed under **LGPL-3.0** (GNU Lesser General Public License v3.0).
 
-<Note>
-  All contributions must be compatible with LGPL-3.0.
-</Note>
+### What This Means
 
-## Next Steps
+<AccordionGroup>
+  <Accordion title="For contributors">
+    By contributing, you agree that your contributions will be licensed under LGPL-3.0.
+  </Accordion>
+  
+  <Accordion title="For users">
+    You can:
+    - Use Phichain for any purpose
+    - Study and modify the source code
+    - Distribute copies
+    - Distribute modified versions
+    
+    You must:
+    - Include the license and copyright notice
+    - State changes made to the code
+    - Disclose source code when distributing
+    - Use the same license (LGPL-3.0)
+  </Accordion>
+  
+  <Accordion title="Linking">
+    LGPL allows linking with proprietary software, unlike GPL.
+    
+    The `phichain-chart` library can be used in closed-source projects if dynamically linked.
+  </Accordion>
+</AccordionGroup>
+
+### License Headers
+
+No license headers are required in source files, but you may add them:
+
+```rust
+// Copyright (c) 2024 Phichain Contributors
+// Licensed under LGPL-3.0
+```
+
+## Community
+
+### Getting Help
+
+- **QQ Group**: [768476938](https://phicha.in/qq)
+- **Discord**: [discord.gg/ESUwcdMBPv](https://phicha.in/discord)
+- **GitHub Issues**: For bugs and feature requests
+- **GitHub Discussions**: For questions and ideas
+
+### Code of Conduct
+
+Be respectful and constructive:
+
+- Welcome newcomers
+- Provide constructive feedback
+- Focus on ideas, not individuals
+- Respect different perspectives
+- Help maintain a positive environment
+
+## Development Tips
+
+<AccordionGroup>
+  <Accordion title="Faster iteration">
+    Use Bevy's dynamic linking for faster compile times during development:
+    
+    ```bash
+    # Add to .cargo/config.toml
+    [target.x86_64-unknown-linux-gnu]
+    linker = "clang"
+    rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+    ```
+  </Accordion>
+  
+  <Accordion title="Hot reloading assets">
+    Bevy supports hot-reloading. Modify assets in `assets/` and see changes immediately.
+  </Accordion>
+  
+  <Accordion title="Logging">
+    Use Bevy's logging system:
+    
+    ```rust
+    use bevy::prelude::*;
+    
+    info!("Loading chart: {}", path);
+    warn!("Note outside valid range: {:?}", note);
+    error!("Failed to parse chart: {}", err);
+    ```
+    
+    Set log level with environment variable:
+    ```bash
+    RUST_LOG=debug cargo run -p phichain
+    ```
+  </Accordion>
+  
+  <Accordion title="Debugging">
+    Use `dbg!()` for quick debugging:
+    
+    ```rust
+    let result = dbg!(calculate_beat_time(beat));
+    ```
+    
+    Or use a proper debugger (VSCode with rust-analyzer, CLion, etc.)
+  </Accordion>
+  
+  <Accordion title="Performance profiling">
+    Use Bevy's built-in diagnostics:
+    
+    ```rust
+    use bevy::diagnostic::{FrameTimeDiagnosticsPlugin, LogDiagnosticsPlugin};
+    
+    app.add_plugins((FrameTimeDiagnosticsPlugin, LogDiagnosticsPlugin::default()));
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Areas Needing Help
+
+Looking to contribute but not sure where to start? These areas always need help:
 
 <CardGroup cols={2}>
-  <Card title="Building" icon="hammer" href="/development/building">
-    Set up your development environment
+  <Card title="Documentation" icon="book">
+    - API documentation
+    - User guides
+    - Code examples
+    - Translations
   </Card>
-  <Card title="Architecture" icon="sitemap" href="/development/architecture">
-    Understand the codebase structure
+  
+  <Card title="Testing" icon="flask">
+    - Unit tests
+    - Integration tests
+    - Bug reports
+    - Manual testing
+  </Card>
+  
+  <Card title="Features" icon="plus">
+    - Check "good first issue" label
+    - Implement planned features
+    - Improve UX
+    - Performance optimizations
+  </Card>
+  
+  <Card title="Bug Fixes" icon="bug">
+    - Fix reported bugs
+    - Improve error handling
+    - Edge case handling
+    - Platform-specific issues
   </Card>
 </CardGroup>
+
+## Thank You!
+
+Contributions of all kinds are appreciated:
+
+- Code contributions
+- Bug reports
+- Feature suggestions
+- Documentation improvements
+- Helping other users
+- Spreading the word
+
+Every contribution helps make Phichain better for everyone.
+
+<Card title="View on GitHub" icon="github" href="https://github.com/ivan-1f/phichain">
+  Check out the source code and start contributing
+</Card>

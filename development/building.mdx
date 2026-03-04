@@ -1,253 +1,310 @@
 ---
-title: Building from Source
-description: Learn how to build Phichain from source, including prerequisites, build commands, and development setup
+title: Building Phichain
+description: Build Phichain from source with Rust and Cargo
 ---
 
-This guide will help you build Phichain from source and set up a development environment.
+Phichain is built with Rust and the Bevy game engine. This guide will walk you through setting up your development environment and building the project from source.
 
 ## Prerequisites
 
+### Required Software
+
 <Steps>
   <Step title="Install Rust">
-    Phichain requires Rust to build. Install the latest stable version using rustup:
-
+    Install Rust using rustup. The project uses **stable Rust toolchain**.
+    
     ```bash
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
     ```
-
-    After installation, verify the installation:
-
+    
+    Verify installation:
+    
     ```bash
     rustc --version
     cargo --version
     ```
-
-    <Note>
-      The project uses Rust 2021 edition. Any recent stable Rust version should work.
-    </Note>
   </Step>
-
-  <Step title="Install Platform Dependencies">
-    Phichain uses Bevy 0.16.1, which requires platform-specific dependencies.
-
-    ### Linux
-
-    Install the required development packages:
-
-    ```bash
-    sudo apt-get update
-    sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0
-    sudo apt-get install -y libwayland-dev libxkbcommon-dev
-    ```
-
-    ### macOS
-
-    No additional dependencies required. Xcode Command Line Tools should be sufficient:
-
-    ```bash
-    xcode-select --install
-    ```
-
-    ### Windows
-
-    Install Visual Studio 2019 or newer with C++ build tools, or install the standalone [Build Tools for Visual Studio](https://visualstudio.microsoft.com/downloads/).
-
-    <Warning>
-      Make sure to include the "Desktop development with C++" workload.
-    </Warning>
-  </Step>
-
-  <Step title="Clone the Repository">
-    Clone the Phichain repository:
-
-    ```bash
-    git clone https://github.com/Ivan-1F/phichain.git
-    cd phichain
-    ```
+  
+  <Step title="Install platform-specific dependencies">
+    Phichain uses Bevy, which has platform-specific requirements.
+    
+    <Tabs>
+      <Tab title="Linux">
+        **Ubuntu/Debian:**
+        ```bash
+        sudo apt-get update
+        sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev
+        sudo apt-get install -y libwayland-dev libxkbcommon-dev libxkbcommon-x11-0
+        ```
+        
+        These packages provide:
+        - Graphics support (X11, Wayland)
+        - Audio support (ALSA)
+        - Device management (udev)
+        - Keyboard input handling
+      </Tab>
+      
+      <Tab title="Windows">
+        No additional dependencies required. The MSVC toolchain is recommended.
+        
+        Install Visual Studio Build Tools or Visual Studio with C++ support.
+      </Tab>
+      
+      <Tab title="macOS">
+        Xcode Command Line Tools are required:
+        
+        ```bash
+        xcode-select --install
+        ```
+      </Tab>
+    </Tabs>
   </Step>
 </Steps>
 
+## Clone the Repository
+
+```bash
+git clone https://github.com/ivan-1f/phichain.git
+cd phichain
+```
+
 ## Building the Project
+
+<Note>
+  Phichain is a workspace project containing multiple crates. The main binary is `phichain` (the editor).
+</Note>
 
 ### Development Build
 
-For development with fast compile times:
+Build with optimized dependencies but faster compile times:
 
 ```bash
 cargo build
 ```
 
-This will build all workspace crates in debug mode with optimized dependencies (opt-level 3 for dependencies, opt-level 1 for project code).
+The workspace uses custom profile settings for faster development:
+- Project code compiled with minimal optimization (`opt-level = 1`)
+- Dependencies compiled with full optimization (`opt-level = 3`)
 
 ### Release Build
 
-For production builds with full optimizations:
+Build all binaries with full optimizations:
 
-```bash
-cargo build --release
+<CodeGroup>
+```bash Editor
+cargo build -p phichain --release
 ```
 
-Release builds enable:
-- Link-time optimization (LTO)
-- Maximum optimization level (opt-level 3)
-- Single codegen unit for better optimization
-- No incremental compilation
-- No debug symbols
-
-### Building Individual Crates
-
-Phichain is organized as a workspace with multiple binary crates. You can build them individually:
-
-```bash
-# Build the editor
-cargo build -p phichain --release
-
-# Build the converter
+```bash Converter
 cargo build -p phichain-converter --release
+```
 
-# Build the renderer
+```bash Renderer
 cargo build -p phichain-renderer --release
 ```
 
-<Note>
-  Building individual binaries is required when cross-compiling due to Cargo workspace limitations.
-</Note>
+```bash All Binaries
+cargo build -p phichain --release
+cargo build -p phichain-converter --release
+cargo build -p phichain-renderer --release
+```
+</CodeGroup>
 
-## Running the Applications
+Release builds use aggressive optimization:
+- Link-Time Optimization (LTO) enabled
+- Single codegen unit for maximum optimization
+- All debug symbols stripped
 
-### Phichain Editor
+### Build Artifacts
 
-Run the main chart editor:
+Compiled binaries are located in:
 
-```bash
+- **Debug builds**: `target/debug/`
+- **Release builds**: `target/release/`
+
+Executables:
+- `phichain` - Main chart editor application
+- `phichain-converter` - Chart format conversion tool
+- `phichain-renderer` - Chart rendering utility
+
+## Running Phichain
+
+<CodeGroup>
+```bash Development
 cargo run -p phichain
 ```
 
-### Phichain Converter
-
-Convert charts between different formats:
-
-```bash
-cargo run -p phichain-converter -- --help
+```bash Release
+cargo run -p phichain --release
 ```
 
-### Phichain Renderer
+```bash With Arguments
+cargo run -p phichain -- --help
+```
+</CodeGroup>
 
-Render charts to video:
+On Windows, you can also use the convenience script:
 
 ```bash
-cargo run -p phichain-renderer -- --help
+start.bat
 ```
 
-## Development Commands
+## Running Tests
 
-### Running Tests
+Run the full test suite:
 
 ```bash
 cargo test
 ```
 
-### Code Formatting
+Test a specific crate:
 
-Check code formatting:
+```bash
+cargo test -p phichain-chart
+```
+
+## Code Quality Checks
+
+The project enforces code quality through formatting and linting.
+
+### Format Check
 
 ```bash
 cargo fmt --all -- --check
 ```
 
-Automatically format code:
+Auto-format code:
 
 ```bash
 cargo fmt --all
 ```
 
-### Linting with Clippy
+### Clippy Lints
+
+Run Clippy with project settings:
 
 ```bash
 cargo clippy --all-features --all-targets -- -D warnings
 ```
 
-<Warning>
-  The CI pipeline requires all clippy warnings to be addressed. Use `-D warnings` to ensure no warnings are present.
-</Warning>
+The project allows certain Clippy lints:
+- `type_complexity` - Common in Bevy ECS systems
+- `too_many_arguments` - Common in Bevy system parameters
 
-## Development Setup
+## Platform-Specific Builds
 
-### Editor Configuration
+Build for specific targets:
 
-#### VS Code
+<CodeGroup>
+```bash Linux (x86_64)
+cargo build --release --target x86_64-unknown-linux-gnu
+```
 
-Recommended extensions:
-- [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer) - Rust language support
-- [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb) - Debugger
+```bash Windows (x86_64)
+cargo build --release --target x86_64-pc-windows-msvc
+```
 
-#### Other Editors
+```bash Windows (ARM64)
+cargo build --release --target aarch64-pc-windows-msvc
+```
 
-Most editors support Rust through rust-analyzer. See the [rust-analyzer manual](https://rust-analyzer.github.io/) for setup instructions.
+```bash macOS (Intel)
+cargo build --release --target x86_64-apple-darwin
+```
 
-### Fast Compile Times
+```bash macOS (Apple Silicon)
+cargo build --release --target aarch64-apple-darwin
+```
+</CodeGroup>
 
-Phichain is configured for fast development iteration:
-
-1. **Optimized Dependencies**: Dependencies are compiled with `opt-level = 3` even in debug mode
-2. **Project Code**: Your code compiles with `opt-level = 1` for faster builds
-3. **Incremental Compilation**: Enabled by default in debug mode
-
-<Accordion title="Advanced: Further Optimize Compile Times">
-  Install the faster linker for your platform:
-
-  **Linux**: Use `mold` or `lld`
-  ```bash
-  # Install mold
-  cargo install mold
-  ```
-
-  **macOS**: Use `zld`
-  ```bash
-  brew install michaeleisel/zld/zld
-  ```
-
-  **Windows**: Use `lld` (included with Rust)
-
-  Add to `.cargo/config.toml`:
-  ```toml
-  [target.x86_64-unknown-linux-gnu]
-  linker = "clang"
-  rustflags = ["-C", "link-arg=-fuse-ld=mold"]
-  ```
-</Accordion>
+<Note>
+  You may need to install the target with `rustup target add <target-triple>` first.
+</Note>
 
 ## Troubleshooting
 
-### Compilation Errors
-
-<Accordion title="Missing system libraries on Linux">
-  If you encounter linking errors, ensure all Bevy dependencies are installed:
+<AccordionGroup>
+  <Accordion title="Compilation is very slow">
+    **First-time builds** can take 15-30 minutes due to Bevy and dependencies.
+    
+    Tips to speed up compilation:
+    - Use `cargo build` (development) instead of `--release` during development
+    - Enable parallel compilation: `cargo build -j $(nproc)`
+    - Use a faster linker like `mold` (Linux) or `lld`
+    - Consider using `cargo-chef` for Docker builds
+  </Accordion>
   
-  ```bash
-  sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev
-  ```
-</Accordion>
-
-<Accordion title="Out of memory during compilation">
-  Reduce parallel compilation jobs:
+  <Accordion title="Linker errors on Linux">
+    Ensure all system dependencies are installed:
+    
+    ```bash
+    sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev
+    sudo apt-get install -y libwayland-dev libxkbcommon-dev
+    ```
+  </Accordion>
   
-  ```bash
-  cargo build -j 2
-  ```
-</Accordion>
+  <Accordion title="Out of memory during compilation">
+    Bevy projects can require significant RAM. Solutions:
+    - Reduce parallel jobs: `cargo build -j 2`
+    - Close other applications
+    - Add swap space
+    - Use a development build instead of release
+  </Accordion>
+  
+  <Accordion title="Git dependency issues (bevy_prototype_lyon)">
+    The project uses a git dependency for `bevy_prototype_lyon` (Bevy 0.16 compatibility).
+    
+    If you encounter network issues:
+    ```bash
+    # Clear cargo cache
+    rm -rf ~/.cargo/git
+    cargo clean
+    cargo build
+    ```
+  </Accordion>
+  
+  <Accordion title="Runtime errors or missing assets">
+    Ensure you run the binary from the project root directory:
+    
+    ```bash
+    # From project root
+    ./target/release/phichain
+    ```
+    
+    The application expects `assets/` and `lang/` directories to be present.
+  </Accordion>
+</AccordionGroup>
 
-<Accordion title="wgpu/rendering errors">
-  Make sure your graphics drivers are up to date. Phichain uses WebGL2/WebGPU for rendering.
-</Accordion>
+## Build Configuration
+
+The workspace is configured in `Cargo.toml` with optimized profile settings:
+
+```toml Cargo.toml
+[profile.dev]
+opt-level = 1  # Basic optimization for project code
+
+[profile.dev.package."*"]
+opt-level = 3  # Full optimization for dependencies
+
+[profile.release]
+lto = true           # Link-time optimization
+opt-level = 3        # Maximum optimization
+codegen-units = 1    # Single codegen unit
+incremental = false  # Disable incremental compilation
+debug = false        # Strip debug symbols
+```
+
+<Warning>
+  Release builds take significantly longer but produce much faster binaries. Use development builds for iteration.
+</Warning>
 
 ## Next Steps
 
 <CardGroup cols={2}>
   <Card title="Architecture" icon="sitemap" href="/development/architecture">
-    Learn about the codebase structure and design
+    Learn about Phichain's crate structure and design
   </Card>
   <Card title="Contributing" icon="code-pull-request" href="/development/contributing">
-    Start contributing to Phichain
+    Start contributing to the project
   </Card>
 </CardGroup>

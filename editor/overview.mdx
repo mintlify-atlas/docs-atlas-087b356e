@@ -1,110 +1,110 @@
 ---
-title: 'Editor Overview'
-description: 'Introduction to the Phichain editor - a modern chart creation tool for Phigros'
+title: Editor Overview
+description: Introduction to the Phichain visual chart editor
 ---
 
 ## What is the Phichain Editor?
 
-The Phichain editor is a powerful, modern chart creation tool for Phigros-style rhythm games. Built with Rust and the Bevy game engine, it provides a professional environment for creating complex charts with precise timing and advanced features.
+The Phichain editor is a visual chart editing tool for creating Phigros-style rhythm game charts. Built with Rust using the Bevy game engine and egui UI framework, it provides a modern, real-time editing experience with immediate visual feedback.
 
 ## Key Features
 
-### Real-time Preview
-
-The editor includes an integrated game viewport that allows you to preview your chart in real-time as you work. This immediate feedback loop helps you create better charts faster.
-
-### Multi-line Editing
-
-Phichain supports complex multi-line charts with:
-- Multiple judgment lines with independent movement
-- Per-line event timelines for rotation, position, and opacity
-- Visual timeline representation for easy editing
-
-### Advanced Note Types
-
-Create charts with all standard Phigros note types:
-- **Tap notes** - Basic single hits
-- **Drag notes** - Sliding notes
-- **Flick notes** - Swipe notes
-- **Hold notes** - Sustained notes with adjustable length
-- **Curve notes** - Advanced curved hold notes with custom paths
-
-### Professional Tools
-
 <CardGroup cols={2}>
-  <Card title="Undo/Redo" icon="rotate-left">
-    Full history tracking with unlimited undo/redo support
+  <Card title="Visual Timeline" icon="timeline">
+    Edit notes and line events on an intuitive scrolling timeline with beat-accurate snapping
   </Card>
-  
-  <Card title="Copy/Paste" icon="clipboard">
-    Copy notes and events between lines and projects
+  <Card title="Real-time Preview" icon="play">
+    See your chart come to life with integrated playback and rendering
   </Card>
-  
-  <Card title="Auto-save" icon="floppy-disk">
-    Automatic backup system to prevent data loss
+  <Card title="Multi-line Support" icon="layer-group">
+    Manage multiple judgment lines with independent events and animations
   </Card>
-  
-  <Card title="Keyboard Shortcuts" icon="keyboard">
-    Extensive keyboard shortcuts for efficient workflow
+  <Card title="Advanced Events" icon="wand-magic-sparkles">
+    Create complex line animations with easing functions and precise timing
   </Card>
 </CardGroup>
 
-### Timeline-based Interface
+## Architecture
 
-The editor uses a timeline-based interface inspired by modern DAWs and video editors:
-- Vertical timeline showing notes and events over time
-- Adjustable zoom and density for precision editing
-- Beat grid with BPM change visualization
-- Multiple timelines for different lines and event types
+The editor is built on a robust technical foundation:
 
-## Interface Philosophy
+- **Bevy ECS**: Leverages Bevy's Entity Component System for efficient data management and rendering
+- **egui**: Provides the immediate-mode UI with dock-able panels and responsive controls
+- **Command Pattern**: Full undo/redo support through an immutable command history
+- **Plugin Architecture**: Modular design with separate systems for editing, rendering, audio, and UI
 
-### Modular Panel System
+## Main Workflow
 
-Phichain uses a flexible docking panel system powered by `egui_dock`. You can:
-- Arrange panels to suit your workflow
-- Open and close panels as needed via the Tabs menu
-- Save and load custom layouts
+<Steps>
+  <Step title="Create or Open Project">
+    Start a new chart or open an existing `.pec` file from the home screen
+  </Step>
+  <Step title="Configure Chart Settings">
+    Set up basic chart metadata, BPM, offset, and audio file
+  </Step>
+  <Step title="Add Judgment Lines">
+    Create lines and configure their initial properties
+  </Step>
+  <Step title="Place Notes">
+    Use hotkeys (Q/W/E/R) to place tap, drag, flick, and hold notes on the timeline
+  </Step>
+  <Step title="Add Line Events">
+    Create movement, rotation, speed, and appearance events for dynamic animations
+  </Step>
+  <Step title="Test & Refine">
+    Play back your chart, adjust timing, and polish the experience
+  </Step>
+  <Step title="Export">
+    Export to various formats for distribution or further processing
+  </Step>
+</Steps>
 
-### Non-blocking Workflow
+## Editor vs CLI Tools
 
-The editor is designed to keep you in the flow:
-- Non-blocking project loading
-- Background autosave
-- Responsive UI even with complex charts
+### When to Use the Editor
 
-### Visual Feedback
+- Creating charts from scratch with visual feedback
+- Placing and adjusting notes interactively
+- Designing complex line animations
+- Testing playback in real-time
+- Making quick iterations and adjustments
 
-Every action provides immediate visual feedback:
-- Real-time note preview on the timeline
-- Waveform and spectrogram visualization
-- Color-coded note types and selection states
-- Beat lines and BPM change indicators
+### When to Use CLI Tools
+
+- Batch processing multiple charts
+- Automated format conversion
+- Integration with build pipelines
+- Scripted chart generation or modification
+- Rendering videos without opening the editor
+
+<Note>
+  The editor and CLI tools complement each other. You can use the editor for creative work and CLI tools for automation and batch operations.
+</Note>
 
 ## Project Structure
 
-Phichain projects are directory-based, containing:
-- `chart.json` - Chart data (notes, lines, events)
-- `meta.json` - Project metadata (title, artist, charter, difficulty)
-- `music.*` - Audio file (MP3, OGG, FLAC, WAV)
-- `illustration.*` - Cover image (optional)
-- `.backup/` - Automatic backup files
+The editor organizes your work into projects, each containing:
 
-<Note>
-  Phichain uses its own chart format but can import and export official Phigros charts.
-</Note>
+- **Chart data**: Notes, lines, and events (`.pec` format)
+- **Audio file**: Music track for the chart
+- **Settings**: Chart metadata, BPM list, and offset
+- **Assets**: Background images, illustration, and other resources
 
 ## Getting Started
 
-To start using the editor:
+Ready to start charting? Check out the [Interface Guide](/editor/interface) to learn about the editor layout, or jump straight to [Basic Charting](/editor/basic-charting) to place your first notes.
 
-1. **Create a new project** from the home screen
-2. **Import your music** and set basic metadata
-3. **Add judgment lines** using the Line List panel
-4. **Place notes** on the timeline using hotkeys (Q/W/E/R)
-5. **Preview** your chart in the Game panel
-6. **Export** to official format when ready
-
-<Card title="Next Steps" icon="arrow-right" href="/editor/interface">
-  Learn about the editor's interface components and panels
-</Card>
+<CardGroup cols={2}>
+  <Card title="Interface Guide" icon="window-maximize" href="/editor/interface">
+    Learn about panels, timelines, and controls
+  </Card>
+  <Card title="Basic Charting" icon="music" href="/editor/basic-charting">
+    Start creating your first chart
+  </Card>
+  <Card title="Advanced Features" icon="gears" href="/editor/advanced-features">
+    Master complex animations and workflows
+  </Card>
+  <Card title="Keyboard Shortcuts" icon="keyboard" href="/editor/keyboard-shortcuts">
+    Speed up your workflow with hotkeys
+  </Card>
+</CardGroup>

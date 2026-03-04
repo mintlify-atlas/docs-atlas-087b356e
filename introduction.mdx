@@ -1,92 +1,83 @@
 ---
 title: Introduction
-description: Learn about Phichain, a modern Phigros charting toolchain built with Rust and Bevy
+description: Welcome to Phichain, a comprehensive Phigros charting toolchain built with Rust and Bevy
 ---
-
-Phichain is a Phigros charting toolchain written in Rust and Bevy, designed to provide a powerful and efficient environment for creating custom charts.
-
-<Warning>
-  Phichain is still in early stages of development. You may encounter incomplete features and unexpected behavior.
-</Warning>
 
 ## What is Phichain?
 
-Phichain is a comprehensive toolchain for creating charts for Phigros, a popular rhythm game. It provides a modern, native editor built with the Bevy game engine, offering real-time preview, intuitive editing tools, and robust export capabilities.
+Phichain is a powerful charting toolchain for **Phigros**, a rhythm game featuring dynamic judgment lines and innovative gameplay mechanics. Built from the ground up with **Rust** and **Bevy**, Phichain provides charter creators with a modern, high-performance editor for designing custom charts.
 
-## Key features
+<Warning>
+  Phichain is still in early stages of development. Expect incomplete features and unexpected behavior as the project evolves.
+</Warning>
 
-Phichain offers a complete charting solution with the following capabilities:
+## What is Phigros?
 
-<CardGroup cols={2}>
-  <Card title="Visual editor" icon="pen-to-square">
-    Timeline-based editing interface with drag-and-drop note placement and real-time visual feedback
-  </Card>
-  
-  <Card title="Multi-language support" icon="language">
-    Built-in support for English, Chinese (Simplified), and Japanese
-  </Card>
-  
-  <Card title="In-editor preview" icon="play">
-    Test your charts instantly with the built-in game mode without leaving the editor
-  </Card>
-  
-  <Card title="Official format export" icon="file-export">
-    Export charts to official Phigros format (chart.zip) for sharing and distribution
-  </Card>
-  
-  <Card title="Multiple note types" icon="music">
-    Support for Tap, Drag, Hold, and Flick notes with customizable speeds
-  </Card>
-  
-  <Card title="Advanced line system" icon="wave-square">
-    Create complex patterns with judgment lines, events, and easing functions
-  </Card>
-  
-  <Card title="Audio features" icon="volume-high">
-    Waveform visualization, metronome, hit sounds, and support for multiple audio formats (MP3, OGG, FLAC, WAV)
-  </Card>
-  
-  <Card title="Productivity tools" icon="bolt">
-    Autosave, undo/redo history, hotkey customization, and spectrogram visualization
-  </Card>
-</CardGroup>
+Phigros is a unique rhythm game where notes appear along judgment lines that can move, rotate, and transform across the screen. Unlike traditional rhythm games with static lanes, Phigros offers dynamic, visually engaging gameplay that challenges players to track multiple moving lines simultaneously.
 
-## Who is Phichain for?
+Charting for Phigros involves:
+- Placing notes (Tap, Drag, Hold, Flick) along judgment lines
+- Choreographing line movements and rotations synchronized with music
+- Creating visual effects through line transformations
+- Timing note placement with the song's beat and rhythm
 
-Phichain is designed for:
+## Key Features
 
-- **Chart creators** who want a modern, efficient tool for creating Phigros charts
-- **Rhythm game enthusiasts** looking to create custom content for the community
-- **Experienced charters** who need advanced features like curve note tracks and custom easing functions
-- **Developers** interested in contributing to an open-source charting toolchain built with Rust
+### Visual Editor
+Phichain provides an intuitive visual interface for chart creation:
+- Real-time preview of note placement and line movements
+- Timeline-based editing with precise beat alignment
+- Inspector panels for detailed note and event properties
+- BPM list management for songs with tempo changes
+
+### Multi-Format Support
+Import and export charts in multiple formats:
+- **Official Phigros format** - Native `.json` chart format
+- **RPE (Re:PhiEdit)** - Compatibility with existing charting tools
+- Seamless conversion between formats via `phichain-converter`
+
+### Built-in Playback
+Test your charts directly within the editor:
+- Full game simulation with accurate physics
+- Audio playback synchronized with chart events
+- Visual feedback for note timing and judgment
+- Adjustable playback speed for testing
+
+### Performance-Focused Architecture
+Built on **Rust** and **Bevy** game engine:
+- Native performance without runtime overhead
+- Efficient rendering of complex charts with many notes
+- Low-latency audio playback for precise timing
+- Cross-platform support (Windows, Linux, macOS)
 
 ## Architecture
 
-Phichain is organized as a Rust workspace with multiple specialized crates:
+Phichain is organized as a Rust workspace with specialized crates:
 
-- **phichain-editor**: The main visual editor application
-- **phichain-chart**: Core chart data structures and serialization
-- **phichain-compiler**: Compiles Phichain charts to other formats
-- **phichain-converter**: Command-line tool for format conversion
-- **phichain-game**: Game engine for chart playback and preview
-- **phichain-renderer**: Rendering utilities for visualization
-- **phichain-assets**: Asset management and loading
+- **`phichain-editor`** - Main visual editor application
+- **`phichain-chart`** - Core chart data structures and logic
+- **`phichain-game`** - Game simulation and playback engine
+- **`phichain-renderer`** - Chart rendering utilities
+- **`phichain-converter`** - CLI tool for format conversion
+- **`phichain-compiler`** - Chart compilation and optimization
+- **`phichain-assets`** - Asset management and loading
+
+This modular architecture allows each component to be used independently or composed together for different use cases.
 
 ## Community
 
-Join the Phichain community to get help, share your charts, and contribute:
+Join the Phichain community to share charts, get help, and stay updated:
 
 - **QQ Group**: [768476938](https://phicha.in/qq)
 - **Discord**: [discord.gg/ESUwcdMBPv](https://phicha.in/discord)
-- **GitHub**: [Ivan-1F/phichain](https://github.com/Ivan-1F/phichain)
+- **GitHub**: [Ivan-1F/phichain](https://github.com/ivan-1f/phichain)
 
-## Next steps
+## Next Steps
 
 <CardGroup cols={2}>
   <Card title="Installation" icon="download" href="/installation">
     Download and install Phichain on your system
   </Card>
-  
   <Card title="Quickstart" icon="rocket" href="/quickstart">
     Create your first chart in minutes
   </Card>

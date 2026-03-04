@@ -1,83 +1,109 @@
 ---
-title: 'Keyboard Shortcuts'
-description: 'Complete reference of keyboard shortcuts and hotkeys in Phichain editor'
+title: Keyboard Shortcuts
+description: Complete reference for all Phichain editor keyboard shortcuts
 ---
 
-## Overview
+## Quick Reference
 
-Phichain is designed for keyboard-driven workflows. This page lists all default keyboard shortcuts.
+This page lists all keyboard shortcuts in the Phichain editor. All shortcuts can be customized in **Settings > Hotkey Settings**.
 
 <Note>
-  All shortcuts can be customized by editing `hotkey.yml` in the Phichain config directory.
+  On macOS, `Ctrl` is typically `Cmd` (Command key). The editor will adapt to your platform automatically.
 </Note>
 
-## File Operations
+## Note Placement
+
+Place notes on the timeline by hovering your cursor and pressing these keys:
 
 | Shortcut | Action | Description |
 |----------|--------|-------------|
-| `Ctrl+S` | Save Project | Save the current chart and metadata |
-| `Ctrl+W` | Close Project | Close the current project and return to home |
+| `Q` | Place Tap Note | Place a standard tap note at cursor position |
+| `W` | Place Drag Note | Place a drag note at cursor position |
+| `E` | Place Flick Note | Place a flick note at cursor position |
+| `R` | Place Hold Note | Press once to start, move cursor, press again to finish |
+| `Esc` | Cancel | Cancel pending hold note or event placement |
 
-## Editing
+<Tip>
+  The note will be placed on the currently selected line. Select a line in the Line List first.
+</Tip>
 
-### Undo/Redo
+## Event Placement
+
+Create line events on the event timeline:
 
 | Shortcut | Action | Description |
 |----------|--------|-------------|
-| `Ctrl+Z` | Undo | Undo the last action |
-| `Ctrl+Shift+Z` | Redo | Redo the previously undone action |
+| `R` | Place Transition Event | Create event with start → end value transition |
+| `Q` | Place Constant Event | Create event with constant value |
+| `Esc` | Cancel | Cancel pending event placement |
 
-### Clipboard
+<Info>
+  Position your cursor on the desired event track (Move/Rotate/Speed/Alpha/Size) before placing events.
+</Info>
+
+## Editing & Selection
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Click` | Select | Select note or event |
+| `Ctrl+Click` | Multi-select | Add to selection |
+| `Drag` | Box Select | Drag on timeline to select multiple objects |
+| `Esc` | Deselect All | Clear selection |
+| `Backspace` | Delete Selected | Remove selected notes/events |
+
+## Movement (Selected Objects)
+
+Move selected notes or events with arrow keys:
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `↑` | Move Up | Move notes/events earlier in time by one snap unit |
+| `↓` | Move Down | Move notes/events later in time by one snap unit |
+| `←` | Move Left | Move notes left by one lane |
+| `→` | Move Right | Move notes right by one lane |
+
+<Note>
+  The movement increment depends on your timeline snap settings (beat density).
+</Note>
+
+## Clipboard
+
+Copy, cut, and paste operations:
 
 | Shortcut | Action | Description |
 |----------|--------|-------------|
 | `Ctrl+C` | Copy | Copy selected notes/events to clipboard |
-| `Ctrl+X` | Cut | Cut selected notes/events (copy and delete) |
-| `Ctrl+V` | Paste | Paste notes/events at cursor position |
-
-### Selection
-
-| Shortcut | Action | Description |
-|----------|--------|-------------|
-| `Esc` | Unselect All | Clear all selections |
-| `Ctrl+Click` | Add to Selection | Add item to current selection |
-| Click + Drag | Box Select | Select all items in dragged rectangle |
-
-### Delete
-
-| Shortcut | Action | Description |
-|----------|--------|-------------|
-| `Backspace` | Delete Selected | Delete all selected notes and events |
-| `Delete` | Delete Selected | Alternative delete shortcut |
-
-## Note Placement
-
-| Shortcut | Action | Description |
-|----------|--------|-------------|
-| `Q` | Place Tap | Place a tap note at cursor position |
-| `W` | Place Drag | Place a drag note at cursor position |
-| `E` | Place Flick | Place a flick note at cursor position |
-| `R` | Place Hold | Place/confirm hold note at cursor position |
-| `Esc` | Cancel Hold | Cancel pending hold note placement |
+| `Ctrl+X` | Cut | Cut selected notes/events to clipboard |
+| `Ctrl+V` | Paste | Paste clipboard contents at cursor position |
 
 <Tip>
-  Position your cursor over the timeline at the desired beat and lane, then press the note type key.
+  When pasting, the timing is automatically adjusted to the cursor position while preserving relative spacing.
 </Tip>
 
-## Note Movement
+## Undo/Redo
 
 | Shortcut | Action | Description |
 |----------|--------|-------------|
-| `↑` | Move Up | Move selected notes forward in time |
-| `↓` | Move Down | Move selected notes backward in time |
-| `←` | Move Left | Move selected notes left by one lane |
-| `→` | Move Right | Move selected notes right by one lane |
+| `Ctrl+Z` | Undo | Revert the last action |
+| `Ctrl+Shift+Z` | Redo | Reapply the last undone action |
 
-<Note>
-  Movement amount is determined by the current beat snap and lane settings.
-</Note>
+## Playback
+
+Control chart playback:
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Space` | Play/Pause | Toggle playback |
+| `[` | Seek Backward | Step backward in time (hold to scrub) |
+| `]` | Seek Forward | Step forward in time (hold to scrub) |
+
+<Info>
+  Click on the timeline to seek to a specific position instantly.
+</Info>
 
 ## Line Selection
+
+Quickly select judgment lines:
 
 | Shortcut | Action | Description |
 |----------|--------|-------------|
@@ -90,259 +116,135 @@ Phichain is designed for keyboard-driven workflows. This page lists all default 
 | `Ctrl+7` | Select Line 7 | Select the seventh line |
 | `Ctrl+8` | Select Line 8 | Select the eighth line |
 | `Ctrl+9` | Select Line 9 | Select the ninth line |
-| `Ctrl+↑` | Previous Line | Select the previous line in the list |
-| `Ctrl+↓` | Next Line | Select the next line in the list |
+| `Ctrl+↑` | Select Previous Line | Cycle to previous line in list |
+| `Ctrl+↓` | Select Next Line | Cycle to next line in list |
 
-## Line Management
+## Camera/View (Game View)
+
+Control the camera in the Game View panel:
 
 | Shortcut | Action | Description |
 |----------|--------|-------------|
-| `Ctrl+Shift+N` | New Line | Create a new judgment line |
-| `Ctrl+Shift+Backspace` | Delete Line | Delete the currently selected line |
+| `Ctrl+=` or `Ctrl++` | Zoom In | Zoom camera in (closer view) |
+| `Ctrl+-` | Zoom Out | Zoom camera out (farther view) |
+| `Ctrl+0` | Reset Zoom | Reset camera to default zoom level |
+
+## File Operations
+
+| Shortcut | Action | Description |
+|----------|--------|-------------|
+| `Ctrl+N` | New Project | Create a new chart project |
+| `Ctrl+O` | Open Project | Open an existing project |
+| `Ctrl+S` | Save | Save current project |
+| `Ctrl+Shift+S` | Save As | Save project with a new name |
+
+## Customizing Shortcuts
+
+All keyboard shortcuts can be customized:
+
+<Steps>
+  <Step title="Open Settings">
+    Navigate to **Settings > Hotkey Settings**
+  </Step>
+  <Step title="Find Action">
+    Locate the action you want to rebind in the list
+  </Step>
+  <Step title="Click Record">
+    Click the **Record** button next to the action
+  </Step>
+  <Step title="Press New Key Combo">
+    Press your desired key combination
+  </Step>
+  <Step title="Confirm">
+    The new hotkey is saved immediately
+  </Step>
+</Steps>
 
 <Warning>
-  Deleting a line will also delete all notes and events on that line.
+  The editor will warn you if your new hotkey conflicts with an existing one. Resolve conflicts before continuing.
 </Warning>
-
-## Playback Controls
-
-| Shortcut | Action | Description |
-|----------|--------|-------------|
-| `Space` | Play/Pause | Toggle playback |
-| `[` | Backward | Seek backward (hold to scrub) |
-| `]` | Forward | Seek forward (hold to scrub) |
-
-<Accordion title="Scrubbing">
-  Holding down `[` or `]` will continuously seek backward or forward, allowing you to "scrub" through the chart to find specific moments.
-</Accordion>
-
-## Game Viewport
-
-| Shortcut | Action | Description |
-|----------|--------|-------------|
-| `Ctrl+Plus` | Zoom In | Zoom in the game viewport |
-| `Ctrl+Minus` | Zoom Out | Zoom out the game viewport |
-| `Ctrl+0` | Reset Zoom | Reset game viewport to default zoom |
-
-<Note>
-  On some keyboards, you may need to use `Ctrl+=` for zoom in (Plus and Equals are the same key).
-</Note>
-
-## Layout
-
-| Shortcut | Action | Description |
-|----------|--------|-------------|
-| `Ctrl+Shift+L` | Reset Layout | Reset panel layout to default |
-
-## Utility
-
-| Shortcut | Action | Description |
-|----------|--------|-------------|
-| `F12` | Screenshot | Capture a screenshot of the editor (saved to project directory) |
 
 ## Modifier Keys
 
-Phichain recognizes these modifier keys:
+The editor recognizes standard modifier keys:
 
-| Modifier | Windows/Linux | macOS |
-|----------|---------------|-------|
-| `Control` | Ctrl | Cmd (⌘) |
-| `Shift` | Shift | Shift |
-| `Alt` | Alt | Option (⌥) |
+- **Ctrl** (or **Cmd** on macOS): Control/Command
+- **Shift**: Shift
+- **Alt**: Alt/Option
 
-<Tip>
-  On macOS, `Ctrl` is automatically mapped to `Cmd` for standard shortcuts.
-</Tip>
+Modifiers can be combined (e.g., `Ctrl+Shift+Z` for Redo).
 
-## Timeline Shortcuts
+## Contextual Shortcuts
 
-These actions are performed with mouse input on the timeline:
+Some shortcuts only work in specific contexts:
 
-| Input | Action | Description |
-|-------|--------|-------------|
-| Mouse Wheel | Scroll Timeline | Scroll vertically through the timeline |
-| Click + Drag | Pan Timeline | Move the timeline view |
-| Click Note | Select Note | Select a single note |
-| Ctrl + Click | Add to Selection | Add a note to the current selection |
-| Drag Empty Space | Box Select | Create a selection box |
+<Tabs>
+  <Tab title="Timeline Only">
+    - Note placement (Q/W/E/R)
+    - Event placement (Q/R)
+    - Arrow key movement
+    - Box selection by dragging
+  </Tab>
+  <Tab title="Game View Only">
+    - Camera zoom (Ctrl+=/- /0)
+  </Tab>
+  <Tab title="Global">
+    - File operations (Ctrl+N/O/S)
+    - Clipboard (Ctrl+C/X/V)
+    - Undo/Redo (Ctrl+Z/Shift+Z)
+    - Playback (Space, [, ])
+    - Line selection (Ctrl+1-9)
+  </Tab>
+</Tabs>
 
-## Panel Shortcuts
-
-Access panels via the **Tabs** menu in the menu bar. There are no default keyboard shortcuts for opening panels, but you can add them by editing your hotkey configuration.
-
-## Customizing Hotkeys
-
-### Location
-
-Hotkey configuration is stored at:
-- **Windows:** `%APPDATA%/phichain/hotkey.yml`
-- **macOS:** `~/Library/Application Support/phichain/hotkey.yml`
-- **Linux:** `~/.config/phichain/hotkey.yml`
-
-### Format
-
-Hotkeys are defined in YAML format:
-
-```yaml
-phichain.place_tap:
-  key: KeyQ
-  modifiers: []
-
-phichain.save_project:
-  key: KeyS
-  modifiers: [Control]
-
-phichain.redo:
-  key: KeyZ
-  modifiers: [Control, Shift]
-```
-
-### Available Keys
-
-<Accordion title="Letter Keys">
-  `KeyA`, `KeyB`, `KeyC`, ..., `KeyZ`
-</Accordion>
-
-<Accordion title="Number Keys">
-  `Digit0`, `Digit1`, `Digit2`, ..., `Digit9`
-</Accordion>
-
-<Accordion title="Function Keys">
-  `F1`, `F2`, `F3`, ..., `F12`
-</Accordion>
-
-<Accordion title="Special Keys">
-  - `Space`
-  - `Enter`
-  - `Escape`
-  - `Tab`
-  - `Backspace`
-  - `Delete`
-  - `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`
-  - `BracketLeft` (`[`), `BracketRight` (`]`)
-  - `Comma`, `Period`, `Slash`, `Backslash`
-  - `Minus`, `Equal`
-  - `Semicolon`, `Quote`, `Backquote`
-</Accordion>
-
-### Available Modifiers
-
-- `Control` (Cmd on macOS)
-- `Shift`
-- `Alt`
-
-### Example Customization
-
-To change note placement from QWER to ASDF:
-
-```yaml
-phichain.place_tap:
-  key: KeyA
-  modifiers: []
-
-phichain.place_drag:
-  key: KeyS
-  modifiers: []
-
-phichain.place_flick:
-  key: KeyD
-  modifiers: []
-
-phichain.place_hold:
-  key: KeyF
-  modifiers: []
-```
-
-<Warning>
-  After editing `hotkey.yml`, restart Phichain for changes to take effect.
-</Warning>
-
-## Action Identifiers
-
-Here's a complete list of action identifiers you can customize:
-
-### File Actions
-- `phichain.save_project`
-- `phichain.close_project`
-- `phichain.export_as_official`
-- `phichain.open_in_file_manager`
-
-### Edit Actions
-- `phichain.undo`
-- `phichain.redo`
-- `phichain.copy`
-- `phichain.cut`
-- `phichain.paste`
-- `phichain.delete_selected`
-- `phichain.unselect_all`
-
-### Note Actions
-- `phichain.place_tap`
-- `phichain.place_drag`
-- `phichain.place_flick`
-- `phichain.place_hold`
-- `phichain.move_up`
-- `phichain.move_down`
-- `phichain.move_left`
-- `phichain.move_right`
-
-### Line Actions
-- `phichain.select_line_1` through `phichain.select_line_9`
-- `phichain.select_next_line`
-- `phichain.select_prev_line`
-
-### Playback Actions
-- `phichain.pause_resume`
-- `phichain.forward`
-- `phichain.backward`
-
-### Viewport Actions
-- `phichain.zoom_in`
-- `phichain.zoom_out`
-- `phichain.reset_zoom`
-
-### Layout Actions
-- `phichain.reset_layout`
-
-## Tips for Efficient Workflow
-
-<CardGroup cols={2}>
-  <Card title="Learn Core Shortcuts" icon="graduation-cap">
-    Focus on: note placement (QWER), movement (arrows), save (Ctrl+S), undo (Ctrl+Z)
-  </Card>
-  
-  <Card title="Use Line Numbers" icon="hashtag">
-    Quickly switch lines with Ctrl+1-9 instead of clicking
-  </Card>
-  
-  <Card title="Master Selection" icon="hand-pointer">
-    Learn box select and Ctrl+Click for efficient multi-note operations
-  </Card>
-  
-  <Card title="Keep Hands on Keyboard" icon="keyboard">
-    Minimize mouse usage by learning keyboard shortcuts
-  </Card>
-</CardGroup>
-
-## Troubleshooting
+## Tips for Efficient Editing
 
 <AccordionGroup>
-  <Accordion title="Hotkey not working">
-    1. Check if another application is intercepting the key
-    2. Verify the hotkey in `hotkey.yml` is correctly formatted
-    3. Restart Phichain after editing hotkeys
-    4. Check for conflicting hotkey bindings
+  <Accordion title="Master Note Placement">
+    Keep your left hand on `Q`, `W`, `E`, `R` while mousing with your right hand. You can place notes rapidly without looking at the keyboard.
   </Accordion>
-  
-  <Accordion title="Reset to defaults">
-    Delete or rename `hotkey.yml` and restart Phichain. A new file with default values will be created.
+  <Accordion title="Use Line Quick Select">
+    Memorize `Ctrl+1` through `Ctrl+9` for your most-used lines. It's much faster than clicking the Line List.
   </Accordion>
-  
-  <Accordion title="Modifier keys swapped (macOS)">
-    This is intentional. Ctrl in hotkey definitions maps to Cmd on macOS for consistency with platform conventions.
+  <Accordion title="Arrow Key Precision">
+    After placing notes roughly, use arrow keys to fine-tune positions. It's faster and more precise than dragging with the mouse.
+  </Accordion>
+  <Accordion title="Copy-Paste Patterns">
+    Build a complex pattern once, then copy-paste it to repeat. Adjust timings as needed.
+  </Accordion>
+  <Accordion title="Space for Context">
+    Press `Space` frequently to hear how your chart sounds. Develop a play-pause-edit rhythm.
   </Accordion>
 </AccordionGroup>
 
-<Card title="Back to Editor Docs" icon="arrow-left" href="/editor/overview">
-  Return to Editor Overview
-</Card>
+## Configuration Files
+
+Hotkey settings are stored in:
+
+- **Linux/macOS**: `~/.config/phichain/hotkey.yml`
+- **Windows**: `%APPDATA%\phichain\hotkey.yml`
+
+You can manually edit this YAML file to customize hotkeys, but the in-editor interface is recommended.
+
+## Resetting Hotkeys
+
+To reset all hotkeys to defaults:
+
+1. Close the editor
+2. Delete the `hotkey.yml` file from the config directory
+3. Restart the editor (defaults will be regenerated)
+
+<Note>
+  Custom hotkey configurations are not currently portable between installations. Back up your `hotkey.yml` file if you want to transfer settings to another machine.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Basic Charting" icon="music" href="/editor/basic-charting">
+    Return to the charting guide to practice using these shortcuts
+  </Card>
+  <Card title="Advanced Features" icon="gears" href="/editor/advanced-features">
+    Explore advanced techniques to speed up your workflow
+  </Card>
+</CardGroup>

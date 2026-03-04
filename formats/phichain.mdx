@@ -1,18 +1,18 @@
 ---
-title: Phichain Native Format
-description: The primary chart format used by Phichain with full feature support
+title: Phichain Format
+description: Native chart format specification with full feature support
 ---
 
-The Phichain native format is the primary format used by the Phichain editor and toolchain. It includes all advanced features and metadata for chart editing.
+The Phichain format is the native chart format for the Phichain toolchain. It provides the most comprehensive feature set and is the recommended format for chart creation.
 
 ## File Structure
 
-Phichain charts are stored as JSON files with the following structure:
+Phichain charts are JSON files with the following top-level structure:
 
 ```json
 {
   "format": 5,
-  "offset": 0,
+  "offset": 0.0,
   "bpm_list": [
     {
       "beat": [0, 0, 1],
@@ -25,141 +25,133 @@ Phichain charts are stored as JSON files with the following structure:
 }
 ```
 
-### Top-Level Fields
+## Field Reference
 
-<ResponseField name="format" type="integer" required>
-  Format version number. Current version is **5**. Used for migration when the format changes.
-</ResponseField>
+### PhichainChart
 
-<ResponseField name="offset" type="float" required>
+The root object representing a complete chart.
+
+<ParamField path="format" type="integer" required>
+  Format version number. Current version is `5`. Used for automatic migration of older charts.
+</ParamField>
+
+<ParamField path="offset" type="number" required>
   Audio offset in milliseconds. Positive values delay the chart, negative values advance it.
-</ResponseField>
 
-<ResponseField name="bpm_list" type="array" required>
-  List of BPM change points. Allows for dynamic tempo changes throughout the chart.
-</ResponseField>
+  ```json
+  "offset": -50.0  // Chart starts 50ms earlier
+  ```
+</ParamField>
 
-<ResponseField name="lines" type="array" required>
-  Array of judge line objects. Each line contains notes and events.
-</ResponseField>
+<ParamField path="bpm_list" type="array" required>
+  List of BPM change points. Must have at least one entry at beat 0.
 
-## BPM List
+  Each BPM point contains:
+  - `beat`: Beat position as `[bar, numerator, denominator]`
+  - `bpm`: Tempo in beats per minute
 
-The BPM list defines tempo changes throughout the chart:
+  ```json
+  "bpm_list": [
+    { "beat": [0, 0, 1], "bpm": 120.0 },
+    { "beat": [8, 0, 1], "bpm": 140.0 }
+  ]
+  ```
+</ParamField>
+
+<ParamField path="lines" type="array" required>
+  Array of SerializedLine objects (judgment lines).
+</ParamField>
+
+### SerializedLine
+
+Represents a judgment line with its notes, events, and child lines.
+
+<ParamField path="name" type="string" default="Unnamed Line">
+  Display name for the line in the editor.
+</ParamField>
+
+<ParamField path="notes" type="array" required>
+  Array of Note objects attached to this line.
+</ParamField>
+
+<ParamField path="events" type="array" required>
+  Array of LineEvent objects controlling line behavior.
+
+  <Note>
+    Every line must have events for all five event types: `x`, `y`, `rotation`, `opacity`, and `speed`.
+  </Note>
+</ParamField>
+
+<ParamField path="children" type="array" default="[]">
+  Array of child SerializedLine objects. Child lines move relative to their parent.
+</ParamField>
+
+<ParamField path="curve_note_tracks" type="array" default="[]">
+  Array of CurveNoteTrack objects for slide note paths.
+</ParamField>
+
+### Note
+
+Represents a single note on a judgment line.
 
 ```json
-"bpm_list": [
-  {
-    "beat": [0, 0, 1],
-    "bpm": 120.0
-  },
-  {
-    "beat": [4, 0, 1],
-    "bpm": 180.0
-  }
-]
-```
-
-### Beat Notation
-
-Beats are represented as arrays: `[beat, numerator, denominator]`
-
-- `[0, 0, 1]` = beat 0 (start)
-- `[1, 0, 1]` = beat 1
-- `[2, 1, 2]` = beat 2.5 (2 + 1/2)
-- `[3, 3, 4]` = beat 3.75 (3 + 3/4)
-
-This allows precise fractional beat positions without floating-point precision issues.
-
-## Line Structure
-
-Each judge line contains notes, events, and optional advanced features:
-
-```json
-{
-  "notes": [],
-  "events": [],
-  "children": [],
-  "curve_note_tracks": []
-}
-```
-
-### Notes
-
-Notes define where and when players need to tap:
-
-<CodeGroup>
-```json Tap Note
-{
-  "kind": "tap",
-  "above": true,
-  "beat": [4, 0, 1],
-  "x": 100.0,
-  "speed": 1.0
-}
-```
-
-```json Hold Note
 {
   "kind": {
-    "hold": {
-      "hold_beat": [2, 0, 1]
-    }
+    "tap": null
   },
   "above": true,
   "beat": [4, 0, 1],
-  "x": 100.0,
-  "speed": 1.0
-}
-```
-
-```json Drag Note
-{
-  "kind": "drag",
-  "above": false,
-  "beat": [8, 0, 1],
-  "x": -50.0,
-  "speed": 1.0
-}
-```
-
-```json Flick Note
-{
-  "kind": "flick",
-  "above": true,
-  "beat": [12, 0, 1],
   "x": 0.0,
-  "speed": 1.5
+  "speed": 1.0
 }
 ```
-</CodeGroup>
 
-<ParamField name="kind" type="string | object">
-  Note type: `"tap"`, `"drag"`, `"flick"`, or `{"hold": {"hold_beat": [...]}}` for hold notes
+<ParamField path="kind" type="object" required>
+  Note type. One of:
+  - `{"tap": null}` - Standard tap note
+  - `{"drag": null}` - Drag note (doesn't break combo if missed)
+  - `{"hold": {"hold_beat": [0, 3, 4]}}` - Hold note with duration
+  - `{"flick": null}` - Flick note
+
+  ```json
+  // Hold note lasting 3/4 beat
+  "kind": {
+    "hold": {
+      "hold_beat": [0, 3, 4]
+    }
+  }
+  ```
 </ParamField>
 
-<ParamField name="above" type="boolean">
-  Whether the note is above (`true`) or below (`false`) the judge line
+<ParamField path="above" type="boolean" required>
+  Whether the note appears above (`true`) or below (`false`) the judgment line.
 </ParamField>
 
-<ParamField name="beat" type="array">
-  When the note should be hit, in `[beat, num, denom]` format
+<ParamField path="beat" type="array" required>
+  Note timing as `[bar, numerator, denominator]`.
+
+  Examples:
+  - `[0, 0, 1]` - Beat 0 (start)
+  - `[4, 0, 1]` - Beat 4 (bar 4)
+  - `[2, 1, 2]` - Beat 2.5 (bar 2 + 1/2)
+  - `[0, 3, 16]` - Beat 3/16
 </ParamField>
 
-<ParamField name="x" type="float">
-  Horizontal position relative to the line center. Canvas width is 1920 units.
+<ParamField path="x" type="number" required>
+  Horizontal position relative to the line center. Measured in pixels from the coordinate origin.
+
+  Range: Typically `-675` to `675` (half of canvas width 1350)
 </ParamField>
 
-<ParamField name="speed" type="float">
-  Note approach speed multiplier. Higher values make notes approach faster.
+<ParamField path="speed" type="number" required>
+  Note approach speed multiplier. `1.0` is standard speed.
 </ParamField>
 
-### Events
+### LineEvent
 
-Events control how judge lines move and behave:
+Controls line properties over time.
 
-<CodeGroup>
-```json Position (X)
+```json
 {
   "kind": "x",
   "start_beat": [0, 0, 1],
@@ -167,171 +159,116 @@ Events control how judge lines move and behave:
   "value": {
     "transition": {
       "start": 0.0,
-      "end": 500.0,
+      "end": 100.0,
       "easing": "ease_out_cubic"
     }
   }
 }
 ```
 
-```json Rotation
-{
-  "kind": "rotation",
-  "start_beat": [0, 0, 1],
-  "end_beat": [2, 0, 1],
-  "value": {
-    "transition": {
-      "start": 0.0,
-      "end": 180.0,
-      "easing": "ease_in_out_quad"
-    }
-  }
-}
-```
+<ParamField path="kind" type="string" required>
+  Event type:
+  - `"x"` - Horizontal position (pixels)
+  - `"y"` - Vertical position (pixels)
+  - `"rotation"` - Rotation angle (degrees)
+  - `"opacity"` - Opacity (0-255)
+  - `"speed"` - Note approach speed multiplier
+</ParamField>
 
-```json Opacity
-{
-  "kind": "opacity",
-  "start_beat": [0, 0, 1],
-  "end_beat": [1, 0, 1],
-  "value": {
+<ParamField path="start_beat" type="array" required>
+  Event start time as beat array.
+</ParamField>
+
+<ParamField path="end_beat" type="array" required>
+  Event end time as beat array.
+</ParamField>
+
+<ParamField path="value" type="object" required>
+  Event value. Either:
+
+  **Transition** (value changes over time):
+  ```json
+  {
     "transition": {
       "start": 0.0,
-      "end": 255.0,
+      "end": 100.0,
       "easing": "linear"
     }
   }
-}
+  ```
+
+  **Constant** (value stays fixed):
+  ```json
+  {
+    "constant": 255.0
+  }
+  ```
+</ParamField>
+
+## Easing Functions
+
+Phichain supports the full range of easing functions:
+
+<CodeGroup>
+```json Linear
+"easing": "linear"
 ```
 
-```json Speed
-{
-  "kind": "speed",
-  "start_beat": [0, 0, 1],
-  "end_beat": [8, 0, 1],
-  "value": {
-    "constant": 10.0
-  }
+```json Sine
+"easing": "ease_in_sine"
+"easing": "ease_out_sine"
+"easing": "ease_in_out_sine"
+```
+
+```json Cubic
+"easing": "ease_in_cubic"
+"easing": "ease_out_cubic"
+"easing": "ease_in_out_cubic"
+```
+
+```json Custom Bezier
+"easing": {
+  "custom": [0.42, 0.0, 0.58, 1.0]
 }
 ```
 </CodeGroup>
 
-#### Event Types
-
-- `x`: Horizontal position (pixels from center, canvas width = 1920)
-- `y`: Vertical position (pixels from center, canvas height = 1080)
-- `rotation`: Rotation angle in degrees
-- `opacity`: Opacity value (0-255)
-- `speed`: Note approach speed (usually 10.0 for normal speed)
-
-#### Event Values
-
-Events can have either a **transition** (animated change) or **constant** value:
-
-```json
-// Animated transition with easing
-"value": {
-  "transition": {
-    "start": 0.0,
-    "end": 100.0,
-    "easing": "ease_in_out_cubic"
-  }
-}
-
-// Constant value
-"value": {
-  "constant": 10.0
-}
-```
-
-#### Available Easing Functions
-
-<Accordion title="View all easing functions">
-  - `linear`
-  - `ease_in_sine`, `ease_out_sine`, `ease_in_out_sine`
-  - `ease_in_quad`, `ease_out_quad`, `ease_in_out_quad`
-  - `ease_in_cubic`, `ease_out_cubic`, `ease_in_out_cubic`
-  - `ease_in_quart`, `ease_out_quart`, `ease_in_out_quart`
-  - `ease_in_quint`, `ease_out_quint`
-  - `ease_in_expo`, `ease_out_expo`
-  - `ease_in_circ`, `ease_out_circ`, `ease_in_out_circ`
-  - `ease_in_back`, `ease_out_back`, `ease_in_out_back`
-  - `ease_in_elastic`, `ease_out_elastic`, `ease_in_out_elastic`
-  - `ease_in_bounce`, `ease_out_bounce`, `ease_in_out_bounce`
-</Accordion>
-
-## Advanced Features
-
-### Child Lines
-
-Child lines inherit transformations from their parent:
-
-```json
-{
-  "notes": [],
-  "events": [
-    // Parent line moves
-    {
-      "kind": "x",
-      "start_beat": [0, 0, 1],
-      "end_beat": [4, 0, 1],
-      "value": {"transition": {"start": 0.0, "end": 500.0, "easing": "linear"}}
-    }
-  ],
-  "children": [
-    {
-      "notes": [
-        // Child notes move with parent
-      ],
-      "events": [
-        // Child can have additional movement
-      ],
-      "children": [],
-      "curve_note_tracks": []
-    }
-  ],
-  "curve_note_tracks": []
-}
-```
-
-<Warning>
-  Child lines are flattened when converting to Official or RPE formats. The transformations are combined but the hierarchical structure is lost.
-</Warning>
-
-### Curve Note Tracks
-
-Curve note tracks allow notes to follow a curved path:
-
-```json
-"curve_note_tracks": [
-  {
-    // Track definition
-  }
-]
-```
-
-<Note>
-  Curve note tracks are converted to discrete notes when exporting to other formats.
-</Note>
+See the [easing function documentation](/api/phichain-chart#easing) for the complete list.
 
 ## Complete Example
 
-<CodeGroup>
-```json Simple Chart
+Here's a minimal but complete Phichain chart:
+
+```json
 {
   "format": 5,
-  "offset": 0,
+  "offset": 0.0,
   "bpm_list": [
-    {"beat": [0, 0, 1], "bpm": 120.0}
+    {
+      "beat": [0, 0, 1],
+      "bpm": 140.0
+    }
   ],
   "lines": [
     {
+      "name": "Main Line",
       "notes": [
         {
-          "kind": "tap",
+          "kind": { "tap": null },
           "above": true,
           "beat": [0, 0, 1],
           "x": 0.0,
+          "speed": 1.0
+        },
+        {
+          "kind": {
+            "hold": {
+              "hold_beat": [0, 1, 2]
+            }
+          },
+          "above": true,
+          "beat": [2, 0, 1],
+          "x": 100.0,
           "speed": 1.0
         }
       ],
@@ -339,32 +276,38 @@ Curve note tracks allow notes to follow a curved path:
         {
           "kind": "x",
           "start_beat": [0, 0, 1],
-          "end_beat": [1, 0, 1],
-          "value": {"constant": 0.0}
+          "end_beat": [100, 0, 1],
+          "value": { "constant": 0.0 }
         },
         {
           "kind": "y",
           "start_beat": [0, 0, 1],
-          "end_beat": [1, 0, 1],
-          "value": {"constant": 0.0}
+          "end_beat": [100, 0, 1],
+          "value": { "constant": 0.0 }
         },
         {
           "kind": "rotation",
           "start_beat": [0, 0, 1],
-          "end_beat": [1, 0, 1],
-          "value": {"constant": 0.0}
+          "end_beat": [4, 0, 1],
+          "value": {
+            "transition": {
+              "start": 0.0,
+              "end": 360.0,
+              "easing": "ease_in_out_cubic"
+            }
+          }
         },
         {
           "kind": "opacity",
           "start_beat": [0, 0, 1],
-          "end_beat": [1, 0, 1],
-          "value": {"constant": 255.0}
+          "end_beat": [100, 0, 1],
+          "value": { "constant": 255.0 }
         },
         {
           "kind": "speed",
           "start_beat": [0, 0, 1],
-          "end_beat": [1, 0, 1],
-          "value": {"constant": 10.0}
+          "end_beat": [100, 0, 1],
+          "value": { "constant": 1.0 }
         }
       ],
       "children": [],
@@ -374,66 +317,46 @@ Curve note tracks allow notes to follow a curved path:
 }
 ```
 
-```json With BPM Changes
-{
-  "format": 5,
-  "offset": 100,
-  "bpm_list": [
-    {"beat": [0, 0, 1], "bpm": 120.0},
-    {"beat": [8, 0, 1], "bpm": 180.0},
-    {"beat": [16, 0, 1], "bpm": 120.0}
-  ],
-  "lines": [
-    {
-      "notes": [
-        {"kind": "tap", "above": true, "beat": [0, 0, 1], "x": 0.0, "speed": 1.0},
-        {"kind": "tap", "above": true, "beat": [8, 0, 1], "x": 100.0, "speed": 1.0},
-        {"kind": "tap", "above": true, "beat": [16, 0, 1], "x": -100.0, "speed": 1.0}
-      ],
-      "events": [
-        {"kind": "x", "start_beat": [0, 0, 1], "end_beat": [16, 0, 1], "value": {"constant": 0.0}},
-        {"kind": "y", "start_beat": [0, 0, 1], "end_beat": [16, 0, 1], "value": {"constant": 0.0}},
-        {"kind": "rotation", "start_beat": [0, 0, 1], "end_beat": [16, 0, 1], "value": {"constant": 0.0}},
-        {"kind": "opacity", "start_beat": [0, 0, 1], "end_beat": [16, 0, 1], "value": {"constant": 255.0}},
-        {"kind": "speed", "start_beat": [0, 0, 1], "end_beat": [16, 0, 1], "value": {"constant": 10.0}}
-      ],
-      "children": [],
-      "curve_note_tracks": []
-    }
-  ]
-}
-```
-</CodeGroup>
+## Advantages
 
-## Migration and Versioning
+<CardGroup cols={2}>
+  <Card title="Full Feature Set" icon="star">
+    Supports all Phichain features including child lines, curve notes, and complex easing.
+  </Card>
+  <Card title="Version Migration" icon="arrow-up">
+    Automatic migration from older format versions preserves compatibility.
+  </Card>
+  <Card title="Human Readable" icon="eye">
+    JSON structure is easy to read, edit, and version control.
+  </Card>
+  <Card title="Type Safe" icon="shield">
+    Rust structs provide compile-time validation of chart structure.
+  </Card>
+</CardGroup>
 
-The `format` field indicates the chart version. When you load an older chart, Phichain automatically migrates it to the current format (version 5).
+## Schema Validation
 
-<Info>
-  Format migrations preserve your chart data while updating the structure to support new features. Always back up charts before major updates.
-</Info>
-
-## Loading and Saving
+The Phichain format is defined by Rust structs with `serde` serialization:
 
 ```rust
 use phichain_chart::serialization::PhichainChart;
 
-// Load from file
-let json_str = std::fs::read_to_string("chart.json")?;
-let chart: PhichainChart = serde_json::from_str(&json_str)?;
-
-// Save to file
-let json_str = serde_json::to_string_pretty(&chart)?;
-std::fs::write("chart.json", json_str)?;
+let chart: PhichainChart = serde_json::from_str(&json_string)?;
 ```
+
+Source definition: `phichain-chart/src/serialization.rs`
+
+<Note>
+  The format version is automatically checked during deserialization. Older versions are migrated to the current version.
+</Note>
 
 ## Next Steps
 
 <CardGroup cols={2}>
-  <Card title="Official Format" icon="gamepad" href="/formats/official">
-    Learn about the Phigros official format
+  <Card title="BPM and Timing" icon="metronome" href="/api/components/bpm">
+    Learn about beat representation and timing
   </Card>
-  <Card title="Converting Formats" icon="arrow-right-arrow-left" href="/guides/conversion">
-    Convert between different formats
+  <Card title="Editor Guide" icon="pencil" href="/editor/overview">
+    Create charts in Phichain Editor
   </Card>
 </CardGroup>
