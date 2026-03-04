@@ -1,0 +1,113 @@
+{
+  "projectType": "general",
+  "projectName": "Phichain",
+  "projectDescription": "A comprehensive Phigros charting toolchain built with Rust and Bevy",
+  "theme": "palm",
+  "primaryColor": "#8B5CF6",
+  "lightColor": "#A78BFA",
+  "darkColor": "#6D28D9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Editor Guide",
+            "pages": [
+              "editor/overview",
+              "editor/interface",
+              "editor/basic-charting",
+              "editor/advanced-features",
+              "editor/keyboard-shortcuts"
+            ]
+          },
+          {
+            "group": "Chart Formats",
+            "pages": [
+              "formats/overview",
+              "formats/phichain",
+              "formats/official",
+              "formats/rpe",
+              "formats/primitive"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
+              "tools/converter",
+              "tools/renderer"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core Libraries",
+            "pages": [
+              "api/phichain-chart",
+              "api/phichain-game",
+              "api/phichain-compiler",
+              "api/phichain-assets"
+            ]
+          },
+          {
+            "group": "Chart Components",
+            "pages": [
+              "api/components/project",
+              "api/components/line",
+              "api/components/note",
+              "api/components/event",
+              "api/components/bpm"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development",
+        "groups": [
+          {
+            "group": "Contributing",
+            "pages": [
+              "development/building",
+              "development/architecture",
+              "development/contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Visual chart editor with real-time preview",
+    "Multi-format chart conversion (Official, RPE, Phichain)",
+    "Built-in game engine for chart playback",
+    "Chart compilation and optimization",
+    "Extensible library architecture for developers"
+  ],
+  "publicApiSurface": [
+    "phichain-chart::project::Project",
+    "phichain-chart::line::Line",
+    "phichain-chart::note::Note",
+    "phichain-chart::event::LineEvent",
+    "phichain-chart::bpm_list::BpmList",
+    "phichain-chart::format::official::OfficialChart",
+    "phichain-chart::format::rpe::RpeChart",
+    "phichain-chart::primitive::PrimitiveChart",
+    "phichain-chart::serialization::PhichainChart",
+    "phichain-game::GamePlugin",
+    "phichain-game::GameConfig",
+    "phichain-game::ChartTime",
+    "phichain-compiler::compile",
+    "phichain-converter CLI"
+  ]
+}
